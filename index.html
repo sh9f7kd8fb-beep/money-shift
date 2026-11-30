@@ -1,0 +1,1785 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Money Shift</title>
+<meta name="theme-color" content="#a5d6c5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: sans-serif;
+  background: #f0f4f3;
+  color: #183c35;
+  margin: 0;
+  padding: 20px;
+}
+
+main {
+  max-width: 750px;
+  margin: auto;
+}
+
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 18px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 12px #00000008;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 16px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+  background: white;
+}
+
+button {
+  width: 100%;
+  background: #183c35;
+  color: white;
+  border: none;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #e5ebe8;
+  color: #183c35;
+}
+
+progress {
+  width: 100%;
+  height: 20px;
+  accent-color: #269678;
+}
+
+.result {
+  background: #183c35;
+  color: white;
+}
+
+.money {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 10px 0 20px;
+}
+
+.sub {
+  color: #71857f;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5ebe8;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat {
+  background: #f3f7f5;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 8px;
+}
+
+.green {
+  color: #23876c;
+}
+
+.red {
+  color: #bd6252;
+}
+
+.salary-bar {
+  display: flex;
+  height: 24px;
+  background: #e4ebe8;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+
+.old-bar {
+  background: #23876c;
+}
+
+.new-bar {
+  background: #a5d6c5;
+}
+
+.pay-item {
+  background: #f3f7f5;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+.chart-bar {
+  background: #e4ebe8;
+  height: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 8px 0 16px;
+}
+
+.chart-fill {
+  background: #23876c;
+  height: 100%;
+}
+
+.warning {
+  background: #fff3df;
+  color: #925400;
+  padding: 15px;
+  border-radius: 10px;
+  line-height: 1.7;
+}
+
+.success {
+  background: #e5f4ed;
+  color: #176b50;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: center;
+}
+
+th, td {
+  padding: 12px 6px;
+  border-bottom: 1px solid #ddd;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions button {
+  width: auto;
+  font-size: 13px;
+  padding: 8px 16px;
+}
+
+.history-item {
+  border-bottom: 1px solid #ddd;
+  padding: 15px 0;
+}
+
+nav {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+nav button {
+  margin-top: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width:500px) {
+  body {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .money {
+    font-size: 28px;
+  }
+
+  .stat strong {
+    font-size: 19px;
+  }
+}
+
+body{background:#fff;color:#000;font-family:system-ui,sans-serif;padding:20px}main{max-width:860px}h1{letter-spacing:-.04em;margin-bottom:4px}h2{font-size:20px;margin-top:0}h3{font-size:17px}.card{border:1px solid #e1e9e5;box-shadow:0 4px 18px #183c3508;border-radius:20px}.hero,.result{background:#a5d6c5;color:#000}.hero .money{font-size:clamp(30px,6vw,44px)}.sub{color:#555}button{background:#a5d6c5;color:#000;font-weight:650;min-height:44px}button.secondary{background:#edf7f2;color:#000}button:hover{filter:brightness(.97)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #176b50;outline-offset:2px}nav{position:sticky;top:0;z-index:5;background:#fff;padding:10px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}nav button{font-size:13px;padding:10px 3px;min-width:0}nav button.secondary{background:#fff;border:1px solid #e1e9e5}progress{accent-color:#23876c}.stat,.pay-item{background:#edf7f2}.green,.red{color:#000}.old-bar,.chart-fill{background:#23876c}.new-bar{background:#a5d6c5}.salary-bar,.chart-bar{background:#e4ebe8}.line{border-color:#e1e9e5}.warning{background:#fff0db;color:#000}.success{background:#edf7f2;color:#000}.homeStats .card{margin-bottom:20px;padding:18px;min-width:0}.homeStats strong{font-size:clamp(18px,4vw,28px);overflow-wrap:anywhere}.homeStats p{font-size:13px;margin-top:0}.hero .line{border:0}#shiftCalendar button{min-height:48px;border:1px solid #e1e9e5}#shiftCalendar span{text-align:center;font-size:13px}#shiftCalendar button[aria-current=date]{outline:2px solid #176b50;outline-offset:-2px}.graph-values{font-size:13px;max-height:180px;overflow:auto}.graph-values p{margin:5px 0}input,select{min-width:0;color:#000;border-color:#cbd8d2}section{scroll-margin-top:85px}@media(max-width:500px){body{padding:12px}nav button{font-size:11px;padding:8px 1px}.card{padding:16px}.homeStats .card{padding:12px}.grid{gap:8px}.line{flex-wrap:wrap}#shiftCalendar button{min-height:42px}}
+
+#ledgerCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.lc-head{text-align:center;font-size:13px;padding:8px 0}.lc-sun{color:#b43c38}.lc-sat{color:#2366a5}#ledgerCalendar button{margin:0;padding:5px 2px;min-height:72px;background:#edf7f2;border:1px solid #e1e9e5;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;overflow-wrap:anywhere}#ledgerCalendar button[aria-pressed=true]{border:2px solid #23876c;background:#d4eee3}#ledgerCalendar button[aria-current=date] .lc-day{background:#23876c;color:white;border-radius:5px;padding:2px 4px}.lc-income{color:#176b50}.lc-expense{color:#b43c38}.lc-amount{font-size:clamp(9px,1.8vw,13px);max-width:100%;font-variant-numeric:tabular-nums}.lc-out{opacity:.45;text-align:center;padding-top:8px;font-size:13px}#ledgerDayDetails{margin-top:16px}#ledgerCalendar .lc-day{font-weight:700}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>Money Shift</h1>
+<p>未来のお金を計画しよう。</p>
+<p class="sub">Version 0.8</p>
+
+<nav aria-label="メインメニュー"><button type="button" id="homeTab">ホーム</button>
+  <button type="button" id="planTab" class="secondary">
+    貯金計画
+  </button>
+
+  <button type="button" id="ledgerTab"
+    class="secondary">
+    家計簿
+  </button>
+<button type="button" id="shiftTab" class="secondary">シフト管理</button>
+<button type="button" id="analysisTab" class="secondary">分析</button>
+</nav>
+
+<section id="homePage">
+<div class="card hero"><p>現在の貯金残高</p><div class="money" id="homeBalance">－</div><div class="line"><span id="homeGoal">目標</span><strong id="homePercent">－</strong></div><progress id="homeBar" max="100" value="0"></progress><p id="homeRemaining"></p></div>
+<div class="grid homeStats"><div class="card"><p>期限時点の予想残高</p><strong id="homeForecast">－</strong></div><div class="card"><p>予想不足額</p><strong id="homeShortage">－</strong></div></div>
+<div class="card"><h2>目標までの残高予測</h2><p class="sub">貯金計画に基づく概算です。</p><div id="homeGraph"></div></div>
+<div class="card"><h2>メニュー</h2><div class="grid"><button type="button" data-go="plan">貯金計画を確認</button><button type="button" data-go="ledger">収支を登録</button><button type="button" data-go="shift">シフトを登録</button><button type="button" data-go="analysis">収支を分析</button></div></div>
+</section><section id="planPage" hidden>
+
+<form class="card" id="planner">
+
+<h2>貯金目標</h2>
+
+<label>現在の銀行残高（円）</label>
+<input type="number" id="balance"
+  value="50000" min="0" required>
+
+<p class="sub">残高を手動修正すると、それ以前の履歴の編集・削除は残高に反映されません。未振込給料の手動修正も同様です。</p>
+<label>目標貯金額（円）</label>
+<input type="number" id="goal"
+  value="200000" min="1" required>
+
+<label>目標達成日</label>
+<input type="date" id="deadline" required>
+
+<label>毎月の支出予定（円）</label>
+<input type="number" id="expense"
+  value="20000" min="0" required>
+
+<p class="sub">
+毎月の支出を日割りで予測します。
+家計簿で予算内の支出を登録すると、
+当月の予算残額を残りの日数に配分します。
+</p>
+
+<h2>勤務条件</h2>
+
+<label>時給（円）</label>
+<input type="number" id="wage"
+  value="1200" min="1" required>
+
+<label>1回の勤務時間</label>
+<input type="number" id="hours"
+  value="4" min="0.5" max="8"
+  step="0.5" required>
+
+<label>週の最大勤務日数</label>
+<select id="maxDays">
+  <option value="1">週1日</option>
+  <option value="2">週2日</option>
+  <option value="3">週3日</option>
+  <option value="4">週4日</option>
+  <option value="5">週5日</option>
+  <option value="6" selected>週6日</option>
+</select>
+
+<label>週の勤務可能時間（上限）</label>
+<input type="number" id="weeklyHours"
+  value="15" min="0" max="40"
+  step="0.5" required>
+
+<p class="sub">
+学業・休息・年齢に応じた労働条件を
+考慮して設定してください。
+</p>
+
+<h2>給料日の設定</h2>
+
+<label>締め日</label>
+<select id="closing">
+  <option value="10">10日締め</option>
+  <option value="15">15日締め</option>
+  <option value="20">20日締め</option>
+  <option value="25">25日締め</option>
+  <option value="31" selected>月末締め</option>
+</select>
+
+<label>振込月</label>
+<select id="payMonth">
+  <option value="0">当月</option>
+  <option value="1" selected>翌月</option>
+  <option value="2">翌々月</option>
+</select>
+
+<label>給料日</label>
+<select id="payDay"></select>
+
+<label>すでに働いた分の未振込給料（円）</label>
+<input type="number" id="unpaid"
+  value="0" min="0" required>
+
+<label>未振込給料の入金予定日</label>
+<input type="date" id="unpaidDate">
+
+<button type="submit">
+  貯金計画を作成する
+</button>
+
+<p class="sub" id="saveStatus"></p>
+
+</form>
+
+<div class="card">
+
+<h2>現在の貯金状況</h2>
+
+<p class="sub">現在の銀行残高</p>
+
+<div class="money" id="currentBalance">0円</div>
+
+<h2 id="percent">0%</h2>
+
+<progress id="bar" value="0" max="100"></progress>
+
+<p id="remaining"></p>
+
+</div>
+
+<div class="card">
+
+<h2>給料の入金予定</h2>
+
+<p class="sub">目標期限までの合計入金額</p>
+
+<div class="money" id="totalSalary">0円</div>
+
+<div class="salary-bar">
+  <div class="old-bar" id="oldBar"></div>
+  <div class="new-bar" id="newBar"></div>
+</div>
+
+<div class="line">
+  <span>すでに働いた分</span>
+  <strong id="oldSalary">0円</strong>
+</div>
+
+<div class="line">
+  <span>これから働く分</span>
+  <strong id="newSalary">0円</strong>
+</div>
+
+<h3>振込予定日と内訳</h3>
+
+<div id="payList"></div>
+
+<p class="sub" id="excludedSalary"></p>
+
+</div>
+
+<div class="card result">
+
+<h2>これからの勤務目標</h2>
+
+<p>必要な追加給与（概算）</p>
+<div class="money" id="income">0円</div>
+
+<p>未登録の追加勤務時間（計画上）</p>
+<div class="money" id="workHours">0時間</div>
+
+<p>未登録の追加出勤回数（計画上）</p>
+<div class="money" id="shifts">0回</div>
+
+</div>
+
+<div class="card">
+
+<h2>目標達成の予測</h2>
+
+<div class="line">
+  <span>現在の銀行残高</span>
+  <strong id="summaryBalance"></strong>
+</div>
+
+<div class="line">
+  <span>未振込給料</span>
+  <strong id="summaryOld"></strong>
+</div>
+
+<div class="line">
+  <span>新規勤務分の給料</span>
+  <strong id="summaryNew"></strong>
+</div>
+
+<div class="line">
+  <span>残りの支出予定</span>
+  <strong id="summaryExpense"></strong>
+</div>
+
+<div class="line">
+  <span>目標金額</span>
+  <strong id="targetAmount"></strong>
+</div>
+
+<p class="sub">期限時点の予想残高</p>
+
+<div class="money" id="predicted"></div>
+
+<progress id="futureBar"
+  value="0" max="100"></progress>
+
+<div class="line">
+  <span>予想達成率</span>
+  <strong id="futurePercent"></strong>
+</div>
+
+<div class="line">
+  <span>目標までの不足額</span>
+  <strong id="shortage"></strong>
+</div>
+
+<p id="warning" class="warning"></p>
+
+</div>
+
+<div class="card">
+
+<h2>月別の勤務・入金計画</h2>
+
+<div class="scroll">
+<table>
+<thead>
+<tr>
+  <th>年月</th>
+  <th>勤務時間</th>
+  <th>出勤回数</th>
+  <th>未振込給料</th>
+  <th>新規勤務分</th>
+  <th>合計入金額</th>
+  <th>予想残高</th>
+</tr>
+</thead>
+<tbody id="schedule"></tbody>
+</table>
+</div>
+
+<p class="sub">
+税金・給与控除・休日による振込日の変更は
+考慮していません。
+実際のシフト確保を保証するものではありません。
+</p>
+
+</div>
+
+</section>
+
+<section id="ledgerPage" hidden>
+
+<div class="card">
+
+<h2>家計簿</h2>
+
+<p class="sub">現在の銀行残高</p>
+
+<div class="money" id="ledgerBalance">0円</div>
+
+<form id="ledgerForm">
+
+<label>収支の種類</label>
+<select id="ledgerType">
+  <option value="expense">支出</option>
+  <option value="income">収入</option>
+</select>
+
+<label>日付</label>
+<input type="date" id="ledgerDate" required>
+
+<label>金額（円）</label>
+<input type="number" id="ledgerAmount"
+  min="1" step="1" required
+  placeholder="例：3000">
+
+<label>カテゴリー</label>
+<select id="ledgerCategory"></select>
+
+<label>貯金計画への反映方法</label>
+<select id="ledgerMode"></select>
+
+<p class="sub" id="modeNote"></p>
+
+<label>メモ</label>
+<input type="text" id="ledgerMemo"
+  maxlength="100"
+  placeholder="例：電車代">
+
+<button type="submit" id="ledgerSubmit">
+  記録する
+</button>
+
+<button type="button"
+  id="cancelEdit"
+  class="secondary" hidden>
+  編集をキャンセル
+</button>
+
+</form>
+
+<p class="sub" id="ledgerStatus"></p>
+
+</div>
+
+<div class="card">
+
+<h2>月別の収支</h2>
+
+<label>表示する月</label>
+<input type="month" id="ledgerMonth">
+
+<h3>収支カレンダー</h3><div id="ledgerCalendar"></div><p class="sub">緑：収入 ／ 赤：支出。日付を押すと明細を表示します。</p><div id="ledgerDayDetails"></div>
+<div class="grid">
+
+  <div class="stat">
+    収入
+    <strong class="green" id="ledgerIncome">
+      0円
+    </strong>
+  </div>
+
+  <div class="stat">
+    支出
+    <strong class="red" id="ledgerExpense">
+      0円
+    </strong>
+  </div>
+
+</div>
+
+<p class="sub">収支合計</p>
+
+<div class="money" id="ledgerNet">0円</div>
+
+<h3>支出の内訳</h3>
+
+<div id="categoryChart"></div>
+
+</div>
+
+<div class="card">
+
+<h2>収支の履歴</h2>
+
+<div id="history"></div>
+
+</div>
+
+</section>
+
+<section id="shiftPage" hidden>
+<div class="card"><h2>シフトカレンダー</h2><input type="month" id="shiftMonth"><div id="shiftCalendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px"></div><p id="shiftTotals"></p><p id="shiftWarning" class="sub"></p></div>
+<div class="card"><h2>シフト登録</h2><form id="shiftForm">
+<label>勤務日</label><input type="date" id="shiftDate" required>
+<label>出勤</label><input type="time" id="shiftStart" value="17:00" required>
+<label>退勤</label><input type="time" id="shiftEnd" value="21:00" required>
+<label>休憩（分）</label><input type="number" id="shiftRest" min="0" step="1" value="0" required>
+<label>時給（円）</label><input type="number" id="shiftWage" min="1" step="1" required>
+<label>勤務状況</label><select id="shiftState"><option value="planned">勤務予定</option><option value="done">勤務済み（未振込給料に未登録）</option><option value="included">勤務済み（手入力の未振込給料に含む）</option><option value="paid">入金済み（残高に反映済み）</option></select>
+<p class="sub">入金済みへの変更は残高を自動変更しません。実際の入金を家計簿で記録してから変更してください。給料日は共通設定を使用します。</p><p id="shiftPreview"></p><button>保存する</button><button type="button" class="secondary" id="shiftCancel">入力をリセット</button></form><p id="shiftSave" class="sub"></p></div>
+<div class="card"><h2>登録済みシフト</h2><div id="shiftList"></div></div></section>
+<section id="analysisPage" hidden>
+<div class="card"><h2>月別収支（直近6か月）</h2><p class="sub">家計簿の記録のみ集計。未入金のシフトは含みません。</p><div id="monthlyGraph"></div></div>
+<div class="card"><h2>支出の内訳</h2><input type="month" id="analysisMonth"><div id="pieGraph"></div></div>
+<div class="card"><h2>貯金残高の記録</h2><p class="sub">このバージョンから記録した日ごとの残高です。</p><div id="balanceGraph"></div></div>
+<div class="card"><h2>目標までの残高予測</h2><p class="sub">実績ではなく、貯金計画に基づく概算です。</p><div id="forecastGraph"></div></div>
+<div class="card"><h2>データのバックアップ・復元</h2><p class="sub">個人の収支情報を含みます。学校の共有フォルダなどに保存しないでください。復元は現在のデータを置き換えます。</p><button id="exportData">データを保存（JSON）</button><label>復元するファイル</label><input type="file" id="importFile" accept=".json,application/json"><button id="importData" class="secondary">データを復元</button><p id="backupStatus" class="sub"></p></div>
+</section></main>
+
+<script>
+"use strict";
+
+const get = id => document.getElementById(id);
+
+const yen = n =>
+  Math.round(n).toLocaleString("ja-JP")+"円";
+
+const dateText = d =>
+  d.getFullYear()+"-"+
+  String(d.getMonth()+1).padStart(2,"0")+"-"+
+  String(d.getDate()).padStart(2,"0");
+
+const parseDate = s =>
+  new Date(s+"T00:00:00");
+
+const today = parseDate(dateText(new Date()));
+
+const todayText = dateText(today);
+
+const currentMonth = todayText.slice(0,7);
+
+const fields = [
+  "balance","goal","deadline","expense",
+  "wage","hours","maxDays","weeklyHours",
+  "closing","payMonth","payDay",
+  "unpaid","unpaidDate"
+];
+
+let records = [];
+let balanceHistory = {}, forecastPoints = [];
+let shiftRecords = [], shiftEdit = null;
+let editingId = null;
+let balanceRevision = 0, salaryRevision = 0;
+let lastBalance, lastUnpaid, lastUnpaidDate;
+
+get("deadline").value = dateText(
+  new Date(
+    today.getFullYear(),
+    today.getMonth()+4,
+    0
+  )
+);
+
+get("deadline").min = todayText;
+
+get("unpaidDate").value = dateText(
+  new Date(
+    today.getFullYear(),
+    today.getMonth()+1,
+    15
+  )
+);
+
+get("ledgerDate").value = todayText;
+get("ledgerDate").max = todayText;
+get("ledgerMonth").value = currentMonth;
+
+for(let i=1;i<=31;i++){
+
+  const option = document.createElement("option");
+
+  option.value = i;
+  option.textContent = i===31 ? "月末" : i+"日";
+
+  get("payDay").appendChild(option);
+}
+
+get("payDay").value = "15";
+
+function saveData(){
+
+  try {
+
+    const data = {};
+
+    fields.forEach(id=>{
+      data[id] = get(id).value;
+    });
+
+    localStorage.setItem(
+      "moneyShiftV4",
+      JSON.stringify({
+        settings:data,
+        records:records, balanceRevision, salaryRevision, shiftRecords, balanceHistory
+      })
+    );
+
+    get("saveStatus").textContent =
+      "入力内容を保存しました";
+
+    get("ledgerStatus").textContent =
+      "家計簿を保存しました";
+
+  } catch(e){
+
+    get("saveStatus").textContent =
+      "保存できませんでした";
+
+    get("ledgerStatus").textContent =
+      "保存できませんでした";
+  }
+}
+
+function loadData(){
+
+  try {
+
+    const v4 = localStorage.getItem(
+      "moneyShiftV4"
+    );
+
+    const v3 = localStorage.getItem(
+      "moneyShiftV3"
+    );
+
+    let data = {};
+
+    if(v4){
+
+      const saved = JSON.parse(v4);
+
+      data = saved.settings || {};
+      balanceHistory = saved.balanceHistory || {};
+      shiftRecords = Array.isArray(saved.shiftRecords) ? saved.shiftRecords : [];
+
+      balanceRevision = saved.balanceRevision || 0;
+      salaryRevision = saved.salaryRevision || 0;
+      records = Array.isArray(saved.records)
+        ? saved.records : [];
+
+    } else if(v3){
+
+      data = JSON.parse(v3);
+
+    }
+
+    fields.forEach(id=>{
+
+      if(data[id] !== undefined){
+        get(id).value = data[id];
+      }
+
+    });
+
+  } catch(e){
+
+    get("saveStatus").textContent =
+      "保存データを読み込めませんでした";
+
+  }
+}
+
+function monthDate(year,month,day){
+
+  const last = new Date(
+    year,month+1,0
+  ).getDate();
+
+  return new Date(
+    year,month,Math.min(day,last)
+  );
+}
+
+function paydayFor(workDate,closing,payMonth,payDay){
+
+  let year = workDate.getFullYear();
+  let month = workDate.getMonth();
+
+  if(workDate > monthDate(year,month,closing)){
+    month++;
+  }
+
+  const close = monthDate(
+    year,month,closing
+  );
+
+  const pay = monthDate(
+    year,month+payMonth,payDay
+  );
+
+  return pay >= close ? pay : null;
+}
+
+function monthKey(d){
+  return dateText(d).slice(0,7);
+}
+
+function weekKey(d){
+
+  const copy = new Date(d);
+
+  copy.setDate(
+    copy.getDate()-(copy.getDay()+6)%7
+  );
+
+  return dateText(copy);
+}
+
+function calculate(showAlert=false){
+  forecastPoints=[];
+
+  function fail(message){
+
+    get("warning").className = "warning";
+
+    get("warning").textContent = message;
+
+    [
+      "income","workHours","shifts",
+      "predicted","futurePercent","shortage",
+      "totalSalary","oldSalary","newSalary",
+      "summaryBalance","summaryOld",
+      "summaryNew","summaryExpense","targetAmount"
+    ].forEach(id=>{
+      get(id).textContent = "－";
+    });
+
+    get("schedule").replaceChildren();
+    get("payList").replaceChildren();
+
+    get("oldBar").style.width = "0%";
+    get("newBar").style.width = "0%";
+    get("futureBar").value = 0;
+    get("excludedSalary").textContent = "";
+
+    if(showAlert) alert(message);
+
+    return false;
+  }
+
+  if(!get("planner").checkValidity()){
+
+    if(showAlert){
+      get("planner").reportValidity();
+    }
+
+    return fail("入力条件を確認してください。");
+  }
+
+  const balance = Number(get("balance").value);
+  const goal = Number(get("goal").value);
+  const expense = Number(get("expense").value);
+  const wage = Number(get("wage").value);
+  const hours = Number(get("hours").value);
+  const maxDays = Number(get("maxDays").value);
+  const weeklyHours = Number(get("weeklyHours").value);
+  const closing = Number(get("closing").value);
+  const payMonth = Number(get("payMonth").value);
+  const payDay = Number(get("payDay").value);
+  const unpaid = Number(get("unpaid").value);
+
+  const deadline = parseDate(
+    get("deadline").value
+  );
+
+  const unpaidDate = parseDate(
+    get("unpaidDate").value
+  );
+
+  get("currentBalance").textContent = yen(balance);
+
+  get("percent").textContent =
+    (balance/goal*100).toFixed(1)+"%";
+
+  get("bar").value =
+    Math.min(100,balance/goal*100);
+
+  get("remaining").textContent =
+    "目標まで残り "+yen(Math.max(0,goal-balance));
+
+  if(deadline<today){
+
+    return fail("目標達成日を確認してください。");
+  }
+
+  if(deadline>new Date(
+    today.getFullYear()+5,
+    today.getMonth(),
+    today.getDate()
+  )){
+
+    return fail("目標期限は5年以内にしてください。");
+  }
+
+  if(unpaid>0 && (
+    !get("unpaidDate").value ||
+    !Number.isFinite(unpaidDate.getTime())
+  )){
+
+    return fail(
+      "未振込給料の入金予定日を確認してください。"
+    );
+  }
+
+  if(!paydayFor(today,closing,payMonth,payDay)){
+
+    return fail(
+      "締め日と給料日の設定を確認してください。"
+    );
+  }
+
+  const months = {};
+  const payments = {};
+
+  function addPayment(date,type,amount){
+
+    const key = dateText(date);
+
+    if(!payments[key]){
+      payments[key] = {old:0,fresh:0};
+    }
+
+    payments[key][type] += amount;
+  }
+
+  for(
+    let d = new Date(today);
+    d<=deadline;
+    d.setDate(d.getDate()+1)
+  ){
+
+    const key = monthKey(d);
+
+    if(!months[key]){
+
+      months[key] = {
+        shifts:0,
+        hours:0,
+        old:0,
+        fresh:0,
+        expense:0
+      };
+
+    }
+
+    const days = new Date(
+      d.getFullYear(),
+      d.getMonth()+1,
+      0
+    ).getDate();
+
+    months[key].expense += expense/days;
+  }
+
+  const budgetSpent = records.filter(r=>r.type==="expense" && r.mode==="budget" && r.date.slice(0,7)===currentMonth && r.date<=todayText).reduce((sum,r)=>sum+r.amount,0);
+  const dailyExpenses = {};
+  Object.values(months).forEach(m=>m.expense=0);
+  const daysLeft = new Date(today.getFullYear(),today.getMonth()+1,0).getDate()-today.getDate()+1;
+  for(let d=new Date(today);d<=deadline;d.setDate(d.getDate()+1)){
+    const key=monthKey(d);
+    const daily=key===currentMonth ? Math.max(0,expense-budgetSpent)/daysLeft : expense/new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    dailyExpenses[dateText(d)]=daily;
+    months[key].expense+=daily;
+  }
+
+  const totalExpense = Object.values(months)
+    .reduce((sum,m)=>sum+m.expense,0);
+
+  let usableUnpaid = 0;
+
+  if(unpaid>0 && unpaidDate>=today && unpaidDate<=deadline){
+
+    usableUnpaid = unpaid;
+
+    months[monthKey(unpaidDate)].old += unpaid;
+
+    addPayment(unpaidDate,"old",unpaid);
+  }
+
+  const registered = shiftRecords.filter(x=>x.state==="planned" || x.state==="done");
+  let registeredPay=0, registeredOld=0;
+  for(const x of registered){
+    const d=parseDate(x.date), pay=paydayFor(d,closing,payMonth,payDay);
+    if(!pay || pay<today || pay>deadline || (x.state==="planned" && d<today)) continue;
+    const amount=shiftAmount(x);
+    if(x.state==="done"){registeredOld+=amount; months[monthKey(pay)].old+=amount; addPayment(pay,"old",amount);}
+    else {registeredPay+=amount; months[monthKey(pay)].fresh+=amount; addPayment(pay,"fresh",amount);}
+  }
+  usableUnpaid+=registeredOld;
+  const neededIncome = Math.max(
+    0,
+    goal-balance+totalExpense-usableUnpaid-registeredPay
+  );
+
+  const shiftIncome = wage*hours;
+
+  const neededShifts = Math.ceil(
+    neededIncome/shiftIncome
+  );
+
+  const weeklyLimit = Math.min(
+    maxDays,
+    Math.floor(weeklyHours/hours)
+  );
+
+  const candidates = [];
+  const weeks = {};
+  const occupied=new Set();
+  for(const x of shiftRecords){
+    const d=parseDate(x.date), key=weekKey(d);
+    occupied.add(x.date);
+    const w=weeks[key] ||= {days:new Set(),hours:0};
+    w.days.add(x.date); w.hours+=shiftMinutes(x)/60;
+    if(x.state==="planned" && d>=today && d<=deadline){months[monthKey(d)].shifts++;months[monthKey(d)].hours+=shiftMinutes(x)/60;}
+  }
+
+  for(
+    let d = new Date(today);
+    d<=deadline;
+    d.setDate(d.getDate()+1)
+  ){
+
+    const pay = paydayFor(
+      d,closing,payMonth,payDay
+    );
+
+    if(!pay || pay>deadline) continue;
+
+    const week = weekKey(d);
+
+    const w=weeks[week] ||= {days:new Set(),hours:0};
+    if(occupied.has(dateText(d)) || w.days.size>=maxDays || w.hours+hours>weeklyHours) continue;
+
+    candidates.push({
+      work:new Date(d),
+      pay:pay
+    });
+
+    w.days.add(dateText(d)); w.hours+=hours;
+  }
+
+  const plannedShifts = Math.min(
+    neededShifts,candidates.length
+  );
+
+  for(let i=0;i<plannedShifts;i++){
+
+    const index = Math.floor(
+      i*candidates.length/plannedShifts
+    );
+
+    const item = candidates[index];
+
+    months[monthKey(item.work)].shifts++;
+
+    months[monthKey(item.work)].hours += hours;
+
+    months[monthKey(item.pay)].fresh += shiftIncome;
+
+    addPayment(item.pay,"fresh",shiftIncome);
+  }
+
+  const newSalary = plannedShifts*shiftIncome+registeredPay;
+
+  const totalSalary = usableUnpaid+newSalary;
+
+  get("income").textContent = yen(neededIncome);
+
+  get("workHours").textContent =
+    plannedShifts*hours+"時間";
+
+  get("shifts").textContent =
+    plannedShifts+"回";
+
+  get("totalSalary").textContent = yen(totalSalary);
+
+  get("oldSalary").textContent = yen(usableUnpaid);
+
+  get("newSalary").textContent = yen(newSalary);
+
+  get("oldBar").style.width =
+    (totalSalary ? usableUnpaid/totalSalary*100 : 0)+"%";
+
+  get("newBar").style.width =
+    (totalSalary ? newSalary/totalSalary*100 : 0)+"%";
+
+  let payHTML = "";
+
+  Object.keys(payments).sort().forEach(key=>{
+
+    const p = payments[key];
+
+    payHTML += `
+      <div class="pay-item">
+        <strong>${key}</strong>
+        <h2>${yen(p.old+p.fresh)}</h2>
+        <div class="line">
+          <span>未振込給料</span>
+          <strong>${yen(p.old)}</strong>
+        </div>
+        <div class="line">
+          <span>新規勤務分</span>
+          <strong>${yen(p.fresh)}</strong>
+        </div>
+      </div>
+    `;
+  });
+
+  get("payList").innerHTML =
+    payHTML || "期限までの入金予定はありません。";
+
+  get("excludedSalary").textContent =
+    unpaid>0 && unpaidDate>deadline
+    ? "期限後の未振込給料 "+yen(unpaid)+
+      " は予想残高に含まれていません。"
+    : "";
+
+  let predicted = balance;
+  forecastPoints.push([todayText,balance]);
+  let rows = "";
+  let cashWarning = false;
+  let dailyBalance=balance, firstShortage="";
+  for(const key of Object.keys(dailyExpenses).sort()){
+    const p=payments[key];
+    dailyBalance+=(p ? p.old+p.fresh : 0)-dailyExpenses[key];
+    if(dailyBalance < -0.01 && !firstShortage) firstShortage=key;
+  }
+
+  Object.keys(months).forEach(key=>{
+
+    const m = months[key];
+
+    const received = m.old+m.fresh;
+
+    predicted += received-m.expense;
+    forecastPoints.push([dateText(new Date(Math.min(deadline.getTime(),new Date(Number(key.slice(0,4)),Number(key.slice(5,7)),0).getTime()))),predicted]);
+
+    if(predicted<0) cashWarning = true;
+
+    rows += `
+      <tr>
+        <td>${key}</td>
+        <td>${m.hours}h</td>
+        <td>${m.shifts}回</td>
+        <td>${yen(m.old)}</td>
+        <td>${yen(m.fresh)}</td>
+        <td>${yen(received)}</td>
+        <td>${yen(predicted)}</td>
+      </tr>
+    `;
+
+  });
+
+  get("schedule").innerHTML = rows;
+
+  get("summaryBalance").textContent = yen(balance);
+
+  get("summaryOld").textContent = "+"+yen(usableUnpaid);
+
+  get("summaryNew").textContent = "+"+yen(newSalary);
+
+  get("summaryExpense").textContent = "-"+yen(totalExpense);
+
+  get("targetAmount").textContent = yen(goal);
+
+  get("predicted").textContent = yen(predicted);
+
+  const futurePercent = predicted/goal*100;
+
+  get("futurePercent").textContent =
+    futurePercent.toFixed(1)+"%";
+
+  get("futureBar").value =
+    Math.max(0,Math.min(100,futurePercent));
+
+  const shortage = Math.max(0,goal-predicted);
+
+  get("shortage").textContent = yen(shortage);
+
+  const warning = get("warning");
+
+  if(shortage>0.01){
+
+    warning.className = "warning";
+
+    warning.textContent =
+      "現在の条件では "+yen(shortage)+
+      " 不足する見込みです。"+
+      "目標金額・期限・支出予算を見直してください。";
+
+  } else {
+
+    warning.className = "success";
+
+    warning.textContent =
+      "計算上は目標達成が可能です。"+
+      "学業や休息も確保しましょう。";
+
+  }
+
+  if(cashWarning || firstShortage){
+
+    warning.className = "warning";
+
+    warning.textContent +=
+      " 日別予測で残高不足："+(firstShortage || "月末")+"。";
+
+  }
+
+  if(unpaid>0 && unpaidDate<today){ warning.className="warning"; warning.textContent+=" 入金予定日を過ぎた給料は予測に含めていません。実際の入金状況を確認してください。"; }
+  return true;
+}
+
+function updateOptions(){
+
+  const expense =
+    get("ledgerType").value==="expense";
+
+  const categories = expense
+    ? [
+        "食費","交通費","交際費",
+        "趣味","日用品","固定費","その他"
+      ]
+    : [
+        "給料","臨時収入","その他"
+      ];
+
+  get("ledgerCategory").replaceChildren();
+
+  categories.forEach(name=>{
+
+    const option = document.createElement("option");
+
+    option.value = name;
+    option.textContent = name;
+
+    get("ledgerCategory").appendChild(option);
+  });
+
+  get("ledgerMode").innerHTML = expense
+    ? `
+      <option value="extra">予定外の支出</option>
+      <option value="budget">予算内の支出</option>
+      <option value="record">記録のみ</option>
+    `
+    : `
+      <option value="extra">新しい収入</option>
+      <option value="salary">未振込給料の入金</option>
+      <option value="record">記録のみ</option>
+    `;
+
+  updateModeNote();
+}
+
+function updateModeNote(){
+
+  const notes = {
+
+    extra:
+      "銀行残高を増減させます。",
+
+    budget:
+      "銀行残高を減らし、当月の予算残額に反映します。過去の日付も登録できます。",
+
+    salary:
+      "銀行残高を増やし、未振込給料を減らします。",
+
+    record:
+      "銀行残高に反映済みの収支を記録します。"
+  };
+
+  get("modeNote").textContent =
+    notes[get("ledgerMode").value];
+}
+
+function effect(record){
+
+  if(!record || record.mode==="record"){
+
+    return {balance:0,unpaid:0};
+  }
+
+  return {
+
+    balance:
+      record.type==="income"
+        ? record.amount
+        : -record.amount,
+
+    unpaid:
+      record.mode==="salary"
+        ? -record.amount
+        : 0
+  };
+}
+
+function applyChange(oldRecord,newRecord){
+
+  const old = effect(oldRecord);
+  const next = effect(newRecord);
+  if(oldRecord && (oldRecord.balanceRevision || 0)!==balanceRevision){ old.balance=0; next.balance=0; }
+  if(oldRecord && (oldRecord.salaryRevision || 0)!==salaryRevision){ old.unpaid=0; next.unpaid=0; }
+
+  const balance =
+    Number(get("balance").value)
+    -old.balance+next.balance;
+
+  const unpaid =
+    Number(get("unpaid").value)
+    -old.unpaid+next.unpaid;
+
+  if(!Number.isFinite(balance) ||
+     !Number.isFinite(unpaid) ||
+     balance<0 || unpaid<0){
+
+    alert("銀行残高または未振込給料を確認してください。");
+
+    return false;
+  }
+
+  get("balance").value = balance;
+  get("unpaid").value = unpaid;
+  lastBalance=get("balance").value; lastUnpaid=get("unpaid").value;
+
+  return true;
+}
+
+function resetLedgerForm(){
+
+  editingId = null;
+
+  get("ledgerForm").reset();
+
+  get("ledgerDate").value = todayText;
+
+  get("ledgerSubmit").textContent = "記録する";
+
+  get("cancelEdit").hidden = true;
+
+  updateOptions();
+}
+
+
+let selectedLedgerDay = todayText;
+function renderLedgerCalendar(){
+ const month=get("ledgerMonth").value, cal=get("ledgerCalendar"), details=get("ledgerDayDetails");
+ cal.replaceChildren(); details.replaceChildren(); if(!month)return;
+ const first=parseDate(month+"-01"); if(!Number.isFinite(first.getTime()))return;
+ const last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+ if(!selectedLedgerDay.startsWith(month))selectedLedgerDay=month===currentMonth?todayText:month+"-01";
+ for(const [i,label] of ["日","月","火","水","木","金","土"].entries()){const h=document.createElement("span");h.className="lc-head "+(i===0?"lc-sun":i===6?"lc-sat":"");h.textContent=label;cal.append(h);}
+ const daily=new Map();for(const r of records){if(!r.date.startsWith(month))continue;const a=daily.get(r.date)||{income:0,expense:0,items:[]};a[r.type]+=r.amount;a.items.push(r);daily.set(r.date,a);}
+ const count=Math.ceil((first.getDay()+last)/7)*7;
+ for(let i=0;i<count;i++){const d=new Date(first.getFullYear(),first.getMonth(),i-first.getDay()+1),date=dateText(d);if(!date.startsWith(month)){const x=document.createElement("span");x.className="lc-out";x.textContent=d.getDate();cal.append(x);continue;}
+ const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(date===selectedLedgerDay));if(date===todayText)b.setAttribute("aria-current","date");const n=document.createElement("span");n.className="lc-day "+(d.getDay()===0?"lc-sun":d.getDay()===6?"lc-sat":"");n.textContent=d.getDate();b.append(n);const a=daily.get(date);if(a){for(const type of ["income","expense"]){if(!a[type])continue;const v=document.createElement("span");v.className="lc-amount lc-"+type;v.textContent=(type==="income"?"+":"-")+a[type].toLocaleString("ja-JP");b.append(v);}}b.setAttribute("aria-label",date+(a?` 収入 ${yen(a.income)} 支出 ${yen(a.expense)}`:" 記録なし"));b.onclick=()=>{selectedLedgerDay=date;renderLedgerCalendar();};cal.append(b);}
+ const heading=document.createElement("h3");heading.textContent=selectedLedgerDay+" の収支";details.append(heading);const a=daily.get(selectedLedgerDay);if(!a){const p=document.createElement("p");p.className="sub";p.textContent="この日の記録はありません。";details.append(p);}else{for(const r of a.items){const row=document.createElement("div");row.className="line";const label=document.createElement("span");label.textContent=r.category+(r.memo?" ／ "+r.memo:"");const value=document.createElement("strong");value.className="lc-"+r.type;value.textContent=(r.type==="income"?"+":"-")+yen(r.amount);row.append(label,value);details.append(row);}}
+}
+
+function renderLedger(){
+  renderLedgerCalendar();
+
+  get("ledgerBalance").textContent =
+    yen(Number(get("balance").value));
+
+  const month = get("ledgerMonth").value;
+
+  const visible = records
+    .filter(r=>r.date.slice(0,7)===month)
+    .sort((a,b)=>b.date.localeCompare(a.date));
+
+  let income = 0;
+  let expense = 0;
+
+  const categories = {};
+
+  visible.forEach(r=>{
+
+    if(r.type==="income"){
+
+      income += r.amount;
+
+    } else {
+
+      expense += r.amount;
+
+      categories[r.category] =
+        (categories[r.category] || 0)+r.amount;
+
+    }
+
+  });
+
+  get("ledgerIncome").textContent = yen(income);
+
+  get("ledgerExpense").textContent = yen(expense);
+
+  get("ledgerNet").textContent =
+    (income-expense>=0 ? "+" : "")+
+    yen(income-expense);
+
+  const chart = get("categoryChart");
+
+  chart.replaceChildren();
+
+  Object.entries(categories)
+    .sort((a,b)=>b[1]-a[1])
+    .forEach(([name,amount])=>{
+
+      const line = document.createElement("div");
+      line.className = "line";
+
+      const label = document.createElement("span");
+      label.textContent = name;
+
+      const value = document.createElement("strong");
+      value.textContent = yen(amount);
+
+      line.append(label,value);
+
+      const bar = document.createElement("div");
+      bar.className = "chart-bar";
+
+      const fill = document.createElement("div");
+      fill.className = "chart-fill";
+
+      fill.style.width =
+        amount/expense*100+"%";
+
+      bar.appendChild(fill);
+
+      chart.append(line,bar);
+
+    });
+
+  if(expense===0){
+
+    chart.textContent =
+      "この月の支出記録はありません。";
+  }
+
+  const history = get("history");
+
+  history.replaceChildren();
+
+  if(visible.length===0){
+
+    history.textContent =
+      "まだ収支の記録がありません。";
+
+    return;
+  }
+
+  visible.forEach(r=>{
+
+    const item = document.createElement("div");
+    item.className = "history-item";
+
+    const date = document.createElement("p");
+    date.className = "sub";
+    date.textContent = r.date;
+
+    const line = document.createElement("div");
+    line.className = "line";
+
+    const category = document.createElement("strong");
+    category.textContent = r.category;
+
+    const amount = document.createElement("strong");
+
+    amount.className =
+      r.type==="income" ? "green" : "red";
+
+    amount.textContent =
+      (r.type==="income" ? "+" : "-")+yen(r.amount);
+
+    line.append(category,amount);
+
+    const memo = document.createElement("p");
+    memo.textContent = r.memo;
+
+    const mode = document.createElement("p");
+    mode.className = "sub";
+
+    mode.textContent = {
+      extra:"残高に反映",
+      budget:"予算内の支出",
+      salary:"未振込給料の入金",
+      record:"記録のみ"
+    }[r.mode];
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+
+    edit.textContent = "編集";
+    edit.className = "secondary";
+
+    edit.onclick = ()=>{
+
+      editingId = r.id;
+
+      get("ledgerType").value = r.type;
+
+      updateOptions();
+
+      get("ledgerDate").value = r.date;
+      get("ledgerAmount").value = r.amount;
+      get("ledgerCategory").value = r.category;
+      get("ledgerMode").value = r.mode;
+      get("ledgerMemo").value = r.memo;
+
+      updateModeNote();
+
+      get("ledgerSubmit").textContent =
+        "変更を保存する";
+
+      get("cancelEdit").hidden = false;
+
+      get("ledgerForm").scrollIntoView({
+        behavior:"smooth"
+      });
+
+    };
+
+    const remove = document.createElement("button");
+
+    remove.textContent = "削除";
+    remove.className = "secondary";
+
+    remove.onclick = ()=>{
+
+      if(!confirm("この記録を削除しますか？")) return;
+
+      if(!applyChange(r,null)) return;
+
+      records = records.filter(
+        item=>item.id!==r.id
+      );
+
+      resetLedgerForm();
+
+      refresh();
+
+    };
+
+    actions.append(edit,remove);
+
+    item.append(
+      date,line,memo,mode,actions
+    );
+
+    history.appendChild(item);
+
+  });
+}
+
+function refresh(){
+
+  calculate();
+
+  renderLedger();
+  renderShifts();
+  if(get("balance").validity.valid && get("balance").value!=="") balanceHistory[todayText]=Number(get("balance").value);
+  renderAnalysis();
+  renderHome();
+  saveData();
+}
+
+get("ledgerForm").addEventListener("submit",e=>{
+
+  e.preventDefault();
+
+  const amount = Number(get("ledgerAmount").value);
+  const date = get("ledgerDate").value;
+  const mode = get("ledgerMode").value;
+
+  if(
+    !Number.isSafeInteger(amount) ||
+    amount<=0 ||
+    !date ||
+    date>todayText
+  ){
+
+    alert("日付と金額を確認してください。");
+
+    return;
+  }
+
+  const oldRecord = records.find(
+    r=>r.id===editingId
+  );
+
+  const record = {
+
+    id:editingId ||
+      Date.now()+"-"+Math.random().toString(36).slice(2),
+
+    balanceRevision:oldRecord ? (oldRecord.balanceRevision || 0) : balanceRevision,
+    salaryRevision:oldRecord ? (oldRecord.salaryRevision || 0) : salaryRevision,
+    type:get("ledgerType").value,
+    date:date,
+    amount:amount,
+    category:get("ledgerCategory").value,
+    mode:mode,
+    memo:get("ledgerMemo").value
+
+  };
+
+  if(!applyChange(oldRecord,record)) return;
+
+  if(editingId){
+
+    records = records.map(
+      r=>r.id===editingId ? record : r
+    );
+
+  } else {
+
+    records.push(record);
+
+  }
+
+  get("ledgerMonth").value = date.slice(0,7);
+  selectedLedgerDay = date;
+
+  resetLedgerForm();
+
+  refresh();
+
+});
+
+get("planner").addEventListener("submit",e=>{
+
+  e.preventDefault();
+
+  calculate(true);
+  renderHome();
+  renderAnalysis();
+
+  renderLedger();
+
+  saveData();
+
+});
+
+get("planner").addEventListener("change",()=>{
+  if(get("balance").value!==lastBalance){ balanceRevision++; lastBalance=get("balance").value; }
+  if(get("unpaid").value!==lastUnpaid || get("unpaidDate").value!==lastUnpaidDate){ salaryRevision++; lastUnpaid=get("unpaid").value; lastUnpaidDate=get("unpaidDate").value; }
+  refresh();
+});
+
+get("ledgerType").addEventListener(
+  "change",updateOptions
+);
+
+get("ledgerMode").addEventListener(
+  "change",updateModeNote
+);
+
+get("ledgerMonth").addEventListener(
+  "change",renderLedger
+);
+
+get("cancelEdit").addEventListener(
+  "click",resetLedgerForm
+);
+
+function showPage(page){
+
+  const plan = page==="plan";
+  get("homePage").hidden=page!=="home";
+  get("homeTab").className=page==="home"?"":"secondary";
+  for(const name of ["home","plan","ledger","shift","analysis"]) get(name+"Tab").setAttribute("aria-current",name===page?"page":"false");
+  if(page==="home") renderHome();
+  window.scrollTo(0,0);
+
+  get("analysisPage").hidden=page!=="analysis";
+  get("analysisTab").className=page==="analysis"?"":"secondary";
+  if(page==="analysis") renderAnalysis();
+  get("planPage").hidden = !plan;
+  get("ledgerPage").hidden = page!=="ledger";
+  get("shiftPage").hidden = page!=="shift";
+  get("shiftTab").className=page==="shift"?"":"secondary";
+  if(page==="shift") renderShifts();
+
+  get("planTab").className =
+    plan ? "" : "secondary";
+
+  get("ledgerTab").className =
+    page==="ledger" ? "" : "secondary";
+
+  renderLedger();
+}
+
+get("planTab").onclick = ()=>showPage("plan");
+
+get("ledgerTab").onclick = ()=>showPage("ledger");
+
+function shiftMinutes(x){const m=t=>{const [h,n]=t.split(":").map(Number);return h*60+n;};return m(x.end)-m(x.start)-x.rest;}
+function shiftAmount(x){return Math.round(shiftMinutes(x)*x.wage/60);}
+function shiftInput(){return {date:get("shiftDate").value,start:get("shiftStart").value,end:get("shiftEnd").value,rest:Number(get("shiftRest").value),wage:Number(get("shiftWage").value),state:get("shiftState").value};}
+function previewShift(){const x=shiftInput(),m=shiftMinutes(x);get("shiftPreview").textContent=m>0&&x.wage>0?`実働 ${m}分 ／ 給料見込み ${yen(shiftAmount(x))}`:"勤務時間を確認してください。";}
+function resetShift(date=todayText){shiftEdit=null;get("shiftForm").reset();get("shiftDate").value=date;get("shiftWage").value=get("wage").value;previewShift();}
+function renderShifts(){
+ const month=get("shiftMonth").value;if(!month)return;
+ const d=parseDate(month+"-01"), last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ const cal=get("shiftCalendar");cal.replaceChildren();
+ for(const label of ["月","火","水","木","金","土","日"]){const e=document.createElement("span");e.textContent=label;cal.append(e);}
+ for(let i=0;i<(d.getDay()+6)%7;i++)cal.append(document.createElement("span"));
+ const rows=shiftRecords.filter(x=>x.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
+ for(let i=1;i<=last;i++){const date=month+"-"+String(i).padStart(2,"0"),items=rows.filter(x=>x.date===date),b=document.createElement("button");b.type="button";if(date===todayText)b.setAttribute("aria-current","date");b.className=items.length?"":"secondary";b.style.cssText="padding:8px 0;margin:0;font-size:12px;white-space:pre-line";b.textContent=i+(items.length?"\n"+items.length+"件":"");b.onclick=()=>{resetShift(date);get("shiftForm").scrollIntoView();};cal.append(b);}
+ get("shiftTotals").textContent=`${rows.length}回 ／ ${Math.round(rows.reduce((n,x)=>n+shiftMinutes(x),0)/60*100)/100}時間 ／ ${yen(rows.reduce((n,x)=>n+shiftAmount(x),0))}（総額概算）`;
+ const list=get("shiftList");list.replaceChildren();const states={planned:"勤務予定",done:"勤務済み・未入金",included:"未振込給料に含む",paid:"入金済み"};
+ const weeks={};for(const x of shiftRecords){const w=weeks[weekKey(parseDate(x.date))] ||= {days:new Set(),hours:0};w.days.add(x.date);w.hours+=shiftMinutes(x)/60;}
+ const over=Object.entries(weeks).filter(([k,w])=>w.days.size>Number(get("maxDays").value)||w.hours>Number(get("weeklyHours").value));
+ get("shiftWarning").textContent=over.length?"勤務上限を超える週があります。学業・休息を優先し、予定を見直してください。":"";
+ for(const x of rows){const item=document.createElement("div");item.className="history-item";const text=document.createElement("p");text.textContent=`${x.date} ${x.start}〜${x.end} ／ ${yen(shiftAmount(x))} ／ ${states[x.state]}`;const actions=document.createElement("div");actions.className="actions";const edit=document.createElement("button"),del=document.createElement("button");edit.textContent="編集";del.textContent="削除";edit.className=del.className="secondary";edit.onclick=()=>{shiftEdit=x.id;for(const [k,v] of Object.entries({Date:x.date,Start:x.start,End:x.end,Rest:x.rest,Wage:x.wage,State:x.state}))get("shift"+k).value=v;previewShift();get("shiftForm").scrollIntoView();};del.onclick=()=>{if(confirm("シフトを削除しますか？")){shiftRecords=shiftRecords.filter(y=>y.id!==x.id);resetShift();refresh();}};actions.append(edit,del);item.append(text,actions);list.append(item);}
+ if(!rows.length)list.textContent="登録されたシフトはありません。";
+}
+get("shiftForm").addEventListener("input",previewShift);
+get("shiftForm").addEventListener("submit",e=>{e.preventDefault();const x=shiftInput(),m=shiftMinutes(x);if(!x.date||!Number.isFinite(m)||m<=0||m>480||x.rest<0||!Number.isSafeInteger(x.wage)||x.wage<=0||x.start<"05:00"||x.end>"22:00"||(x.state==="planned"?x.date<todayText:x.date>todayText)){alert("日付・勤務時間・時給を確認してください。夜間・日またぎ勤務は対象外です。");return;}if(shiftRecords.some(y=>y.id!==shiftEdit&&y.date===x.date&&x.start<y.end&&x.end>y.start)){alert("勤務時間が重複しています。");return;}x.id=shiftEdit||Date.now()+"-"+Math.random();shiftRecords=shiftRecords.filter(y=>y.id!==x.id);shiftRecords.push(x);get("shiftMonth").value=x.date.slice(0,7);resetShift();refresh();});
+get("shiftCancel").onclick=()=>resetShift();get("shiftMonth").onchange=renderShifts;get("shiftTab").onclick=()=>showPage("shift");
+
+function node(tag,text,parent){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e;}
+function lineGraph(id,points){
+ const root=get(id);root.replaceChildren();if(!points.length){root.textContent="データがありません。";return;}
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 360 190");svg.style.width="100%";svg.setAttribute("role","img");svg.setAttribute("aria-label","残高の推移。詳細は下の金額一覧を参照。");
+ const el=(tag,attrs,text)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;svg.append(e);return e;};
+ const values=points.map(p=>p[1]),lo=Math.min(0,...values),hi=Math.max(1,...values),x=i=>65+i*280/Math.max(1,points.length-1),y=v=>150-(v-lo)*130/(hi-lo);
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;el("line",{x1:65,x2:345,y1:y(v),y2:y(v),stroke:"#e1e9e5"});el("text",{x:60,y:y(v)+4,"text-anchor":"end","font-size":10,fill:"#000"},Math.round(v).toLocaleString("ja-JP"));}
+ const coords=points.map((p,i)=>[x(i),y(p[1])]);el("polyline",{points:coords.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#23876c","stroke-width":3});
+ coords.forEach((p,i)=>{el("circle",{cx:p[0],cy:p[1],r:3,fill:"#23876c"});if(i===0||i===points.length-1|| (points.length<=4&&i>0))el("text",{x:p[0],y:169,"text-anchor":i===0?"start":i===points.length-1?"end":"middle","font-size":9,fill:"#000"},points[i][0].slice(5));});root.append(svg);
+ const details=node("details",undefined,root);node("summary","金額の一覧",details);const list=node("div",undefined,details);list.className="graph-values";for(const [date,value] of points)node("p",date+"："+yen(value),list);
+}
+function renderHome(){const b=Number(get("balance").value),g=Number(get("goal").value),valid=get("balance").validity.valid&&get("goal").validity.valid&&g>0;get("homeBalance").textContent=valid?yen(b):"－";get("homeGoal").textContent=valid?"目標 "+yen(g):"目標を設定してください";get("homePercent").textContent=valid?(b/g*100).toFixed(1)+"%":"－";get("homeBar").value=valid?Math.min(100,b/g*100):0;get("homeRemaining").textContent=valid?"目標まであと "+yen(Math.max(0,g-b)):"貯金計画の入力を確認してください。";get("homeForecast").textContent=get("predicted").textContent;get("homeShortage").textContent=get("shortage").textContent;lineGraph("homeGraph",forecastPoints);}
+get("homeTab").onclick=()=>showPage("home");document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showPage(b.dataset.go));
+function renderAnalysis(){const root=get("monthlyGraph");root.replaceChildren();const months=[];for(let i=5;i>=0;i--)months.push(monthKey(new Date(today.getFullYear(),today.getMonth()-i,1)));const rows=months.map(m=>[m,...["income","expense"].map(t=>records.filter(r=>r.date.startsWith(m)&&r.type===t).reduce((a,r)=>a+r.amount,0))]);const max=Math.max(1,...rows.flatMap(r=>r.slice(1)));for(const [m,a,b] of rows){node("strong",m,root);for(const [label,v,color] of [["収入",a,"#23876c"],["支出",b,"#bd6252"]]){node("div",label+" "+yen(v),root);const bar=node("div",undefined,root);bar.className="chart-bar";const fill=node("div",undefined,bar);fill.style.cssText=`height:100%;width:${v/max*100}%;background:${color}`;}}const pie=get("pieGraph");pie.replaceChildren();const sums=new Map();for(const r of records.filter(r=>r.type==="expense"&&r.date.startsWith(get("analysisMonth").value)))sums.set(r.category,(sums.get(r.category)||0)+r.amount);const total=[...sums.values()].reduce((a,b)=>a+b,0);if(!total)pie.textContent="支出記録がありません。";else{const colors=["#23876c","#a5d6c5","#d9a65b","#bd6252","#6685ad","#8673a5","#a2a8a5"];let pos=0;const stops=[];let i=0;for(const [k,v] of sums){const c=colors[i++%colors.length],end=pos+v/total*100;stops.push(`${c} ${pos}% ${end}%`);const e=node("p",k+"："+yen(v)+"（"+(v/total*100).toFixed(1)+"%）",pie);e.style.borderLeft="8px solid "+c;e.style.paddingLeft="8px";pos=end;}const circle=node("div");circle.style.cssText="width:160px;height:160px;border-radius:50%;margin:16px auto;background:conic-gradient("+stops.join(",")+")";pie.prepend(circle);}lineGraph("balanceGraph",Object.entries(balanceHistory).sort());lineGraph("forecastGraph",forecastPoints);}
+get("analysisMonth").value=currentMonth;get("analysisMonth").onchange=renderAnalysis;get("analysisTab").onclick=()=>showPage("analysis");
+get("exportData").onclick=()=>{saveData();try{const raw=localStorage.getItem("moneyShiftV4");if(!raw)throw Error();const url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));const a=node("a");a.href=url;a.download="MoneyShift-data-"+todayText+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);get("backupStatus").textContent="保存ファイルを確認してください。";}catch(e){get("backupStatus").textContent="書き出しできませんでした。";}};
+get("importData").onclick=async()=>{try{const f=get("importFile").files[0];if(!f||f.size>5000000)throw Error();const d=JSON.parse(await f.text());const dateOK=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(parseDate(v).getTime())&&dateText(parseDate(v))===v;const int=v=>Number.isSafeInteger(v)&&v>=0;const rev=v=>v===undefined||int(v);if(!d.settings||!fields.every(k=>typeof d.settings[k]==="string")||!Array.isArray(d.records)||!Array.isArray(d.shiftRecords)||!rev(d.balanceRevision)||!rev(d.salaryRevision))throw Error();for(const k of fields){const el=get(k).cloneNode(true);el.value=d.settings[k];if(el.value!==d.settings[k]||!el.checkValidity())throw Error();}if(!d.records.every(r=>typeof r.id==="string"&&dateOK(r.date)&&int(r.amount)&&r.amount>0&&["income","expense"].includes(r.type)&&["extra","budget","salary","record"].includes(r.mode)&&typeof r.category==="string"&&typeof r.memo==="string"&&rev(r.balanceRevision)&&rev(r.salaryRevision)))throw Error();if(!d.shiftRecords.every(x=>typeof x.id==="string"&&dateOK(x.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.start)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.end)&&int(x.rest)&&int(x.wage)&&x.wage>0&&shiftMinutes(x)>0&&shiftMinutes(x)<=480&&["planned","done","included","paid"].includes(x.state)))throw Error();if(d.balanceHistory&&(!Object.entries(d.balanceHistory).every(([k,v])=>dateOK(k)&&int(v))))throw Error();if(!confirm("現在のデータを置き換えます。先にバックアップを保存しましたか？"))return;localStorage.setItem("moneyShiftV4",JSON.stringify(d));location.reload();}catch(e){get("backupStatus").textContent="復元できませんでした。ファイル形式・入力条件を確認してください。";}};
+
+loadData();
+get("shiftMonth").value=currentMonth;resetShift();
+lastBalance=get("balance").value; lastUnpaid=get("unpaid").value; lastUnpaidDate=get("unpaidDate").value;
+updateOptions();
+
+refresh();
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline setup failed', error));
+}
+</script>
+</body>
+</html>
