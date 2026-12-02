@@ -261,6 +261,7 @@ input[type="time"] {
   appearance: none;
 }
 #shiftCalendar button[aria-pressed=true]{background:#23876c;color:white;outline:2px solid #176b50;outline-offset:-2px}
+ .ledger-month-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin-bottom:10px}.ledger-month-nav button{margin:0;padding:0;font-size:24px}.ledger-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#edf7f2;border-radius:12px;padding:12px 8px;text-align:center;font-size:12px}.ledger-summary strong{display:block;font-size:clamp(12px,3.5vw,20px);margin-top:6px;overflow-wrap:anywhere}#ledgerEntry{scroll-margin-top:85px}#ledgerDayDetails .actions{margin-bottom:8px}#ledgerDayDetails .actions button{margin-top:0;min-height:44px}#ledgerCalendar button{min-width:0}#ledgerAdd{margin-top:12px}
 </style>
 </head>
 
@@ -269,7 +270,7 @@ input[type="time"] {
 
 <h1>Money Shift</h1>
 <p>未来のお金を計画しよう。</p>
-<p class="sub">Version 0.9.2</p>
+<p class="sub">Version 0.9.3</p>
 
 <nav aria-label="メインメニュー"><button type="button" id="homeTab">ホーム</button>
   <button type="button" id="planTab" class="secondary">
@@ -528,16 +529,12 @@ input[type="time"] {
 </section>
 
 <section id="ledgerPage" hidden>
-
-<div class="card">
-
-<h2>家計簿</h2>
-
-<p class="sub">現在の銀行残高</p>
-
-<div class="money" id="ledgerBalance">0円</div>
-
-<form id="ledgerForm">
+<div class="card"><h2>家計簿</h2>
+<div class="ledger-month-nav"><button type="button" id="ledgerPrev" class="secondary" aria-label="前月">‹</button><input type="month" id="ledgerMonth" aria-label="表示する月"><button type="button" id="ledgerNext" class="secondary" aria-label="翌月">›</button></div>
+<div id="ledgerCalendar"></div><p class="sub">緑：収入 ／ 赤：支出。日付を押すと明細と登録欄が開きます。</p>
+<div class="ledger-summary"><div>収入<strong id="ledgerIncome" class="lc-income">0円</strong></div><div>支出<strong id="ledgerExpense" class="lc-expense">0円</strong></div><div>収支合計<strong id="ledgerNet">0円</strong></div></div>
+<button type="button" id="ledgerAdd">＋収支登録</button><p class="sub" id="ledgerStatus" aria-live="polite"></p><div id="ledgerDayDetails"></div></div>
+<div class="card" id="ledgerEntry" hidden><h2 id="ledgerEntryTitle">収支登録</h2><form id="ledgerForm">
 
 <label>収支の種類</label>
 <select id="ledgerType">
@@ -576,48 +573,8 @@ input[type="time"] {
   編集をキャンセル
 </button>
 
-</form>
-
-<p class="sub" id="ledgerStatus"></p>
-
-</div>
-
-<div class="card">
-
-<h2>月別の収支</h2>
-
-<label>表示する月</label>
-<input type="month" id="ledgerMonth">
-
-<h3>収支カレンダー</h3><div id="ledgerCalendar"></div><p class="sub">緑：収入 ／ 赤：支出。日付を押すと明細を表示します。</p><div id="ledgerDayDetails"></div>
-<div class="grid">
-
-  <div class="stat">
-    収入
-    <strong class="green" id="ledgerIncome">
-      0円
-    </strong>
-  </div>
-
-  <div class="stat">
-    支出
-    <strong class="red" id="ledgerExpense">
-      0円
-    </strong>
-  </div>
-
-</div>
-
-<p class="sub">収支合計</p>
-
-<div class="money" id="ledgerNet">0円</div>
-
-<h3>支出の内訳</h3>
-
-<div id="categoryChart"></div>
-
-</div>
-
+</form><button type="button" id="ledgerClose" class="secondary">閉じる</button></div>
+<div class="card"><p class="sub">現在の銀行残高</p><div class="money" id="ledgerBalance">0円</div><h3>支出の内訳</h3><div id="categoryChart"></div></div>
 <div class="card">
 
 <h2>収支の履歴</h2>
@@ -1368,6 +1325,13 @@ function applyChange(oldRecord,newRecord){
   return true;
 }
 
+function openLedgerEntry(date){
+ if(date>todayText){get("ledgerStatus").textContent="未来の日付は登録できません。";return;}
+ if(editingId && !confirm("編集中の内容を破棄しますか？"))return;
+ resetLedgerForm();get("ledgerDate").value=date;get("ledgerEntry").hidden=false;get("ledgerEntryTitle").textContent="収支登録";get("ledgerEntry").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeLedgerEntry(){resetLedgerForm();get("ledgerEntry").hidden=true;}
+function moveLedgerMonth(delta){const d=parseDate(get("ledgerMonth").value+"-01");if(!Number.isFinite(d.getTime()))return;d.setMonth(d.getMonth()+delta);get("ledgerMonth").value=monthKey(d);renderLedger();}
 function resetLedgerForm(){
 
   editingId = null;
@@ -1395,7 +1359,7 @@ function renderLedgerCalendar(){
  const daily=new Map();for(const r of records){if(!r.date.startsWith(month))continue;const a=daily.get(r.date)||{income:0,expense:0,items:[]};a[r.type]+=r.amount;a.items.push(r);daily.set(r.date,a);}
  const count=Math.ceil((first.getDay()+last)/7)*7;
  for(let i=0;i<count;i++){const d=new Date(first.getFullYear(),first.getMonth(),i-first.getDay()+1),date=dateText(d);if(!date.startsWith(month)){const x=document.createElement("span");x.className="lc-out";x.textContent=d.getDate();cal.append(x);continue;}
- const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(date===selectedLedgerDay));if(date===todayText)b.setAttribute("aria-current","date");const n=document.createElement("span");n.className="lc-day "+(d.getDay()===0?"lc-sun":d.getDay()===6?"lc-sat":"");n.textContent=d.getDate();b.append(n);const a=daily.get(date);if(a){for(const type of ["income","expense"]){if(!a[type])continue;const v=document.createElement("span");v.className="lc-amount lc-"+type;v.textContent=(type==="income"?"+":"-")+a[type].toLocaleString("ja-JP");b.append(v);}}b.setAttribute("aria-label",date+(a?` 収入 ${yen(a.income)} 支出 ${yen(a.expense)}`:" 記録なし"));b.onclick=()=>{selectedLedgerDay=date;renderLedgerCalendar();};cal.append(b);}
+ const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(date===selectedLedgerDay));if(date===todayText)b.setAttribute("aria-current","date");const n=document.createElement("span");n.className="lc-day "+(d.getDay()===0?"lc-sun":d.getDay()===6?"lc-sat":"");n.textContent=d.getDate();b.append(n);const a=daily.get(date);if(a){for(const type of ["income","expense"]){if(!a[type])continue;const v=document.createElement("span");v.className="lc-amount lc-"+type;v.textContent=(type==="income"?"+":"-")+a[type].toLocaleString("ja-JP");b.append(v);}}b.setAttribute("aria-label",date+(a?` 収入 ${yen(a.income)} 支出 ${yen(a.expense)}`:" 記録なし"));b.onclick=()=>{selectedLedgerDay=date;renderLedgerCalendar();openLedgerEntry(date);};cal.append(b);}
  const heading=document.createElement("h3");heading.textContent=selectedLedgerDay+" の収支";details.append(heading);const a=daily.get(selectedLedgerDay);if(!a){const p=document.createElement("p");p.className="sub";p.textContent="この日の記録はありません。";details.append(p);}else{for(const r of a.items){const row=document.createElement("div");row.className="line";const label=document.createElement("span");label.textContent=r.category+(r.memo?" ／ "+r.memo:"");const value=document.createElement("strong");value.className="lc-"+r.type;value.textContent=(r.type==="income"?"+":"-")+yen(r.amount);row.append(label,value);details.append(row);}}
 }
 
@@ -1560,7 +1524,8 @@ function renderLedger(){
 
       get("cancelEdit").hidden = false;
 
-      get("ledgerForm").scrollIntoView({
+      get("ledgerEntry").hidden=false;get("ledgerEntryTitle").textContent="収支の編集";
+      get("ledgerEntry").scrollIntoView({
         behavior:"smooth"
       });
 
@@ -1581,7 +1546,7 @@ function renderLedger(){
         item=>item.id!==r.id
       );
 
-      resetLedgerForm();
+      closeLedgerEntry();
 
       refresh();
 
@@ -1667,9 +1632,10 @@ get("ledgerForm").addEventListener("submit",e=>{
   get("ledgerMonth").value = date.slice(0,7);
   selectedLedgerDay = date;
 
-  resetLedgerForm();
+  closeLedgerEntry();
 
   refresh();
+  get("ledgerCalendar").scrollIntoView({behavior:"smooth",block:"center"});
 
 });
 
@@ -1706,9 +1672,13 @@ get("ledgerMonth").addEventListener(
 );
 
 get("cancelEdit").addEventListener(
-  "click",resetLedgerForm
+  "click",closeLedgerEntry
 );
 
+get("ledgerAdd").onclick=()=>openLedgerEntry(selectedLedgerDay);
+get("ledgerClose").onclick=()=>{if(editingId&&!confirm("編集中の内容を破棄しますか？"))return;closeLedgerEntry();};
+get("ledgerPrev").onclick=()=>moveLedgerMonth(-1);
+get("ledgerNext").onclick=()=>moveLedgerMonth(1);
 function showPage(page){
 
   const plan = page==="plan";
@@ -1792,7 +1762,7 @@ function lineGraph(id,points){
  const details=node("details",undefined,root);node("summary","金額の一覧",details);const list=node("div",undefined,details);list.className="graph-values";for(const [date,value] of points)node("p",date+"："+yen(value),list);
 }
 function renderHome(){const b=Number(get("balance").value),g=Number(get("goal").value),valid=get("balance").validity.valid&&get("goal").validity.valid&&g>0;get("homeBalance").textContent=valid?yen(b):"－";get("homeGoal").textContent=valid?"目標 "+yen(g):"目標を設定してください";get("homePercent").textContent=valid?(b/g*100).toFixed(1)+"%":"－";get("homeBar").value=valid?Math.min(100,b/g*100):0;get("homeRemaining").textContent=valid?"目標まであと "+yen(Math.max(0,g-b)):"貯金計画の入力を確認してください。";get("homeForecast").textContent=get("predicted").textContent;get("homeShortage").textContent=get("shortage").textContent;get("homeRequiredHours").textContent=get("requiredHours").textContent;get("homePlannedHours").textContent=get("workHours").textContent;get("homeWorkNote").textContent=get("workNote").textContent;lineGraph("homeGraph",forecastPoints);}
-get("homeTab").onclick=()=>showPage("home");document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showPage(b.dataset.go));
+get("homeTab").onclick=()=>showPage("home");document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{showPage(b.dataset.go);if(b.dataset.go==="ledger"){get("ledgerMonth").value=currentMonth;selectedLedgerDay=todayText;renderLedger();openLedgerEntry(todayText);}});
 function renderAnalysis(){const root=get("monthlyGraph");root.replaceChildren();const months=[];for(let i=5;i>=0;i--)months.push(monthKey(new Date(today.getFullYear(),today.getMonth()-i,1)));const rows=months.map(m=>[m,...["income","expense"].map(t=>records.filter(r=>r.date.startsWith(m)&&r.type===t).reduce((a,r)=>a+r.amount,0))]);const max=Math.max(1,...rows.flatMap(r=>r.slice(1)));for(const [m,a,b] of rows){node("strong",m,root);for(const [label,v,color] of [["収入",a,"#23876c"],["支出",b,"#bd6252"]]){node("div",label+" "+yen(v),root);const bar=node("div",undefined,root);bar.className="chart-bar";const fill=node("div",undefined,bar);fill.style.cssText=`height:100%;width:${v/max*100}%;background:${color}`;}}const pie=get("pieGraph");pie.replaceChildren();const sums=new Map();for(const r of records.filter(r=>r.type==="expense"&&r.date.startsWith(get("analysisMonth").value)))sums.set(r.category,(sums.get(r.category)||0)+r.amount);const total=[...sums.values()].reduce((a,b)=>a+b,0);if(!total)pie.textContent="支出記録がありません。";else{const colors=["#23876c","#a5d6c5","#d9a65b","#bd6252","#6685ad","#8673a5","#a2a8a5"];let pos=0;const stops=[];let i=0;for(const [k,v] of sums){const c=colors[i++%colors.length],end=pos+v/total*100;stops.push(`${c} ${pos}% ${end}%`);const e=node("p",k+"："+yen(v)+"（"+(v/total*100).toFixed(1)+"%）",pie);e.style.borderLeft="8px solid "+c;e.style.paddingLeft="8px";pos=end;}const circle=node("div");circle.style.cssText="width:160px;height:160px;border-radius:50%;margin:16px auto;background:conic-gradient("+stops.join(",")+")";pie.prepend(circle);}lineGraph("balanceGraph",Object.entries(balanceHistory).sort());lineGraph("forecastGraph",forecastPoints);}
 get("analysisMonth").value=currentMonth;get("analysisMonth").onchange=renderAnalysis;get("analysisTab").onclick=()=>showPage("analysis");
 get("exportData").onclick=()=>{saveData();try{const raw=localStorage.getItem("moneyShiftV4");if(!raw)throw Error();const url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));const a=node("a");a.href=url;a.download="MoneyShift-data-"+todayText+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);get("backupStatus").textContent="保存ファイルを確認してください。";}catch(e){get("backupStatus").textContent="書き出しできませんでした。";}};
