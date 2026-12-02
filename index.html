@@ -260,6 +260,7 @@ input[type="time"] {
   -webkit-appearance: none;
   appearance: none;
 }
+#shiftCalendar button[aria-pressed=true]{background:#23876c;color:white;outline:2px solid #176b50;outline-offset:-2px}
 </style>
 </head>
 
@@ -268,7 +269,7 @@ input[type="time"] {
 
 <h1>Money Shift</h1>
 <p>未来のお金を計画しよう。</p>
-<p class="sub">Version 0.9.1</p>
+<p class="sub">Version 0.9.2</p>
 
 <nav aria-label="メインメニュー"><button type="button" id="homeTab">ホーム</button>
   <button type="button" id="planTab" class="secondary">
@@ -628,9 +629,9 @@ input[type="time"] {
 </section>
 
 <section id="shiftPage" hidden>
-<div class="card"><h2>シフトカレンダー</h2><input type="month" id="shiftMonth"><div id="shiftCalendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px"></div><p id="shiftTotals"></p><p id="shiftWarning" class="sub"></p></div>
+<div class="card"><h2>シフトカレンダー</h2><input type="month" id="shiftMonth"><div id="shiftCalendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px"></div><button type="button" id="batchToggle" class="secondary" aria-pressed="false">複数の日付を選択</button><p id="batchInfo" class="sub" aria-live="polite"></p><p id="shiftTotals"></p><p id="shiftWarning" class="sub"></p></div>
 <div class="card"><h2>シフト登録</h2><form id="shiftForm">
-<label>勤務日</label><input type="date" id="shiftDate" required>
+<div id="singleShiftDate"><label>勤務日</label><input type="date" id="shiftDate" required></div>
 <label>出勤</label><input type="time" id="shiftStart" value="17:00" required>
 <label>退勤</label><input type="time" id="shiftEnd" value="21:00" required>
 <label>休憩（分）</label><input type="number" id="shiftRest" min="0" step="1" value="0" required>
@@ -1742,8 +1743,11 @@ get("ledgerTab").onclick = ()=>showPage("ledger");
 function shiftMinutes(x){const m=t=>{const [h,n]=t.split(":").map(Number);return h*60+n;};return m(x.end)-m(x.start)-x.rest;}
 function shiftAmount(x){return Math.round(shiftMinutes(x)*x.wage/60);}
 function shiftInput(){return {date:get("shiftDate").value,start:get("shiftStart").value,end:get("shiftEnd").value,rest:Number(get("shiftRest").value),wage:Number(get("shiftWage").value),state:get("shiftState").value};}
-function previewShift(){const x=shiftInput(),m=shiftMinutes(x);get("shiftPreview").textContent=m>0&&x.wage>0?`実働 ${m}分 ／ 給料見込み ${yen(shiftAmount(x))}`:"勤務時間を確認してください。";}
-function resetShift(date=todayText){shiftEdit=null;get("shiftForm").reset();get("shiftDate").value=date;get("shiftWage").value=get("wage").value;previewShift();}
+let batchMode=false, batchDates=new Set(), lastShift=null;
+try{lastShift=JSON.parse(localStorage.getItem("moneyShiftLastShift")||"null");}catch(e){}
+function previewShift(){const x=shiftInput(),m=shiftMinutes(x),n=batchMode?batchDates.size:1;get("shiftPreview").textContent=m>0&&x.wage>0?`${n}回 ／ 実働合計 ${m*n}分（${Math.round(m*n/60*100)/100}時間） ／ 給料見込み ${yen(shiftAmount(x)*n)}`:"勤務時間を確認してください。";get("batchInfo").textContent=batchMode?(n?`選択中：${[...batchDates].sort().join("、")}`:"カレンダーから勤務日を選択してください。"):"";}
+function resetShift(date=todayText){shiftEdit=null;get("shiftForm").reset();get("shiftDate").value=date;get("shiftWage").value=get("wage").value;if(lastShift){for(const [k,v] of Object.entries({Start:lastShift.start,End:lastShift.end,Rest:lastShift.rest,Wage:lastShift.wage}))get("shift"+k).value=v;}previewShift();}
+function setBatch(on){batchMode=on;batchDates.clear();get("batchToggle").setAttribute("aria-pressed",String(on));get("batchToggle").textContent=on?"複数選択を終了":"複数の日付を選択";get("singleShiftDate").hidden=on;get("shiftDate").disabled=on;resetShift();renderShifts();}
 function renderShifts(){
  const month=get("shiftMonth").value;if(!month)return;
  const d=parseDate(month+"-01"), last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
@@ -1751,18 +1755,30 @@ function renderShifts(){
  for(const label of ["月","火","水","木","金","土","日"]){const e=document.createElement("span");e.textContent=label;cal.append(e);}
  for(let i=0;i<(d.getDay()+6)%7;i++)cal.append(document.createElement("span"));
  const rows=shiftRecords.filter(x=>x.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
- for(let i=1;i<=last;i++){const date=month+"-"+String(i).padStart(2,"0"),items=rows.filter(x=>x.date===date),b=document.createElement("button");b.type="button";if(date===todayText)b.setAttribute("aria-current","date");b.className=items.length?"":"secondary";b.style.cssText="padding:8px 0;margin:0;font-size:12px;white-space:pre-line";b.textContent=i+(items.length?"\n"+items.length+"件":"");b.onclick=()=>{resetShift(date);get("shiftForm").scrollIntoView();};cal.append(b);}
+ for(let i=1;i<=last;i++){const date=month+"-"+String(i).padStart(2,"0"),items=rows.filter(x=>x.date===date),b=document.createElement("button");b.type="button";if(date===todayText)b.setAttribute("aria-current","date");b.className=items.length?"":"secondary";b.style.cssText="padding:8px 0;margin:0;font-size:12px;white-space:pre-line";b.textContent=i+(items.length?"\n"+items.length+"件":"");b.setAttribute("aria-pressed",String(batchMode&&batchDates.has(date)));b.onclick=()=>{if(batchMode){if(batchDates.has(date))batchDates.delete(date);else batchDates.add(date);renderShifts();previewShift();}else{resetShift(date);get("shiftForm").scrollIntoView();}};cal.append(b);}
  get("shiftTotals").textContent=`${rows.length}回 ／ ${Math.round(rows.reduce((n,x)=>n+shiftMinutes(x),0)/60*100)/100}時間 ／ ${yen(rows.reduce((n,x)=>n+shiftAmount(x),0))}（総額概算）`;
  const list=get("shiftList");list.replaceChildren();const states={planned:"勤務予定",done:"勤務済み・未入金",included:"未振込給料に含む",paid:"入金済み"};
  const weeks={};for(const x of shiftRecords){const w=weeks[weekKey(parseDate(x.date))] ||= {days:new Set(),hours:0};w.days.add(x.date);w.hours+=shiftMinutes(x)/60;}
  const over=Object.entries(weeks).filter(([k,w])=>w.days.size>Number(get("maxDays").value)||w.hours>Number(get("weeklyHours").value));
  get("shiftWarning").textContent=over.length?"勤務上限を超える週があります。学業・休息を優先し、予定を見直してください。":"";
- for(const x of rows){const item=document.createElement("div");item.className="history-item";const text=document.createElement("p");text.textContent=`${x.date} ${x.start}〜${x.end} ／ ${yen(shiftAmount(x))} ／ ${states[x.state]}`;const actions=document.createElement("div");actions.className="actions";const edit=document.createElement("button"),del=document.createElement("button");edit.textContent="編集";del.textContent="削除";edit.className=del.className="secondary";edit.onclick=()=>{shiftEdit=x.id;for(const [k,v] of Object.entries({Date:x.date,Start:x.start,End:x.end,Rest:x.rest,Wage:x.wage,State:x.state}))get("shift"+k).value=v;previewShift();get("shiftForm").scrollIntoView();};del.onclick=()=>{if(confirm("シフトを削除しますか？")){shiftRecords=shiftRecords.filter(y=>y.id!==x.id);resetShift();refresh();}};actions.append(edit,del);item.append(text,actions);list.append(item);}
+ for(const x of rows){const item=document.createElement("div");item.className="history-item";const text=document.createElement("p");text.textContent=`${x.date} ${x.start}〜${x.end} ／ ${yen(shiftAmount(x))} ／ ${states[x.state]}`;const actions=document.createElement("div");actions.className="actions";const edit=document.createElement("button"),del=document.createElement("button");edit.textContent="編集";del.textContent="削除";edit.className=del.className="secondary";edit.onclick=()=>{if(batchMode)setBatch(false);shiftEdit=x.id;for(const [k,v] of Object.entries({Date:x.date,Start:x.start,End:x.end,Rest:x.rest,Wage:x.wage,State:x.state}))get("shift"+k).value=v;previewShift();get("shiftForm").scrollIntoView();};del.onclick=()=>{if(confirm("シフトを削除しますか？")){shiftRecords=shiftRecords.filter(y=>y.id!==x.id);if(batchMode)setBatch(false);resetShift();refresh();}};actions.append(edit,del);item.append(text,actions);list.append(item);}
  if(!rows.length)list.textContent="登録されたシフトはありません。";
 }
 get("shiftForm").addEventListener("input",previewShift);
-get("shiftForm").addEventListener("submit",e=>{e.preventDefault();const x=shiftInput(),m=shiftMinutes(x);if(!x.date||!Number.isFinite(m)||m<=0||m>480||x.rest<0||!Number.isSafeInteger(x.wage)||x.wage<=0||x.start<"05:00"||x.end>"22:00"||(x.state==="planned"?x.date<todayText:x.date>todayText)){alert("日付・勤務時間・時給を確認してください。夜間・日またぎ勤務は対象外です。");return;}if(shiftRecords.some(y=>y.id!==shiftEdit&&y.date===x.date&&x.start<y.end&&x.end>y.start)){alert("勤務時間が重複しています。");return;}x.id=shiftEdit||Date.now()+"-"+Math.random();shiftRecords=shiftRecords.filter(y=>y.id!==x.id);shiftRecords.push(x);get("shiftMonth").value=x.date.slice(0,7);resetShift();refresh();});
-get("shiftCancel").onclick=()=>resetShift();get("shiftMonth").onchange=renderShifts;get("shiftTab").onclick=()=>showPage("shift");
+get("shiftForm").addEventListener("submit",e=>{
+ e.preventDefault();const x=shiftInput(),m=shiftMinutes(x),dates=batchMode?[...batchDates].sort():[x.date];
+ if(!dates.length){alert("勤務日を選択してください。");return;}
+ if(!Number.isFinite(m)||m<=0||m>480||!Number.isSafeInteger(x.rest)||x.rest<0||!Number.isSafeInteger(x.wage)||x.wage<=0||x.start<"05:00"||x.end>"22:00"||dates.some(d=>!d||(x.state==="planned"?d<todayText:d>todayText))){alert("日付・勤務時間・時給を確認してください。夜間・日またぎ勤務は対象外です。");return;}
+ const existing=shiftRecords.filter(y=>y.id!==shiftEdit);
+ if(dates.some(d=>existing.some(y=>y.date===d&&x.start<y.end&&x.end>y.start))){alert("勤務時間が重複しています。登録は行われていません。");return;}
+ const additions=dates.map(date=>({...x,date,id:shiftEdit||Date.now()+"-"+Math.random()}));
+ const all=[...existing,...additions];
+ if(batchMode){const affected=new Set(dates.map(d=>weekKey(parseDate(d))));for(const key of affected){const rows=all.filter(y=>weekKey(parseDate(y.date))===key);if(new Set(rows.map(y=>y.date)).size>Number(get("maxDays").value)||rows.reduce((n,y)=>n+shiftMinutes(y),0)>Number(get("weeklyHours").value)*60){alert("設定した週の勤務上限を超えるため登録できません。学業・休息を優先し、選択日を見直してください。");return;}}}
+ if(batchMode&&!confirm(`${dates.length}回、実働合計 ${m*dates.length}分、給料見込み ${yen(shiftAmount(x)*dates.length)} を登録しますか？`))return;
+ shiftRecords=all;lastShift={start:x.start,end:x.end,rest:x.rest,wage:x.wage};try{localStorage.setItem("moneyShiftLastShift",JSON.stringify(lastShift));}catch(e){}
+ get("shiftMonth").value=dates[0].slice(0,7);if(batchMode)setBatch(false);else resetShift();refresh();get("shiftSave").textContent=`${dates.length}件のシフトを保存しました。`;
+});
+get("batchToggle").onclick=()=>setBatch(!batchMode);get("shiftCancel").onclick=()=>{if(batchMode)setBatch(false);else resetShift();};get("shiftMonth").onchange=renderShifts;get("shiftTab").onclick=()=>showPage("shift");
 
 function node(tag,text,parent){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e;}
 function lineGraph(id,points){
