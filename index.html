@@ -268,7 +268,7 @@ input[type="time"] {
 
 <h1>Money Shift</h1>
 <p>未来のお金を計画しよう。</p>
-<p class="sub">Version 0.8</p>
+<p class="sub">Version 0.9.1</p>
 
 <nav aria-label="メインメニュー"><button type="button" id="homeTab">ホーム</button>
   <button type="button" id="planTab" class="secondary">
@@ -286,7 +286,7 @@ input[type="time"] {
 <section id="homePage">
 <div class="card hero"><p>現在の貯金残高</p><div class="money" id="homeBalance">－</div><div class="line"><span id="homeGoal">目標</span><strong id="homePercent">－</strong></div><progress id="homeBar" max="100" value="0"></progress><p id="homeRemaining"></p></div>
 <div class="grid homeStats"><div class="card"><p>期限時点の予想残高</p><strong id="homeForecast">－</strong></div><div class="card"><p>予想不足額</p><strong id="homeShortage">－</strong></div></div>
-<div class="card"><h2>目標までの残高予測</h2><p class="sub">貯金計画に基づく概算です。</p><div id="homeGraph"></div></div>
+<div class="card"><h2>目標までの追加勤務</h2><div class="grid"><div class="stat">必要な勤務時間<strong id="homeRequiredHours">－</strong></div><div class="stat">計画に入れた勤務時間<strong id="homePlannedHours">－</strong></div></div><p id="homeWorkNote" class="sub"></p><button type="button" data-go="plan">勤務計画の詳細</button></div><div class="card"><h2>目標までの残高予測</h2><p class="sub">貯金計画に基づく概算です。</p><div id="homeGraph"></div></div>
 <div class="card"><h2>メニュー</h2><div class="grid"><button type="button" data-go="plan">貯金計画を確認</button><button type="button" data-go="ledger">収支を登録</button><button type="button" data-go="shift">シフトを登録</button><button type="button" data-go="analysis">収支を分析</button></div></div>
 </section><section id="planPage" hidden>
 
@@ -437,11 +437,11 @@ input[type="time"] {
 <p>必要な追加給与（概算）</p>
 <div class="money" id="income">0円</div>
 
-<p>未登録の追加勤務時間（計画上）</p>
+<p>目標達成に必要な追加勤務（概算）</p><div class="money" id="requiredHours">－</div><p id="requiredShifts"></p><p>現在の条件で計画に入れた追加勤務時間</p>
 <div class="money" id="workHours">0時間</div>
 
-<p>未登録の追加出勤回数（計画上）</p>
-<div class="money" id="shifts">0回</div>
+<p>計画に入れた追加出勤回数</p>
+<div class="money" id="shifts">0回</div><p id="workNote"></p><p>登録済みのシフトは追加勤務に含めません。学業・休息を優先してください。</p>
 
 </div>
 
@@ -855,7 +855,7 @@ function calculate(showAlert=false){
     get("warning").textContent = message;
 
     [
-      "income","workHours","shifts",
+      "income","workHours","shifts","requiredHours","requiredShifts","workNote",
       "predicted","futurePercent","shortage",
       "totalSalary","oldSalary","newSalary",
       "summaryBalance","summaryOld",
@@ -1104,6 +1104,9 @@ function calculate(showAlert=false){
   const totalSalary = usableUnpaid+newSalary;
 
   get("income").textContent = yen(neededIncome);
+  get("requiredHours").textContent = (neededShifts*hours)+"時間";
+  get("requiredShifts").textContent = "1回 "+hours+"時間の場合、追加 "+neededShifts+"回";
+  get("workNote").textContent = neededShifts>plannedShifts ? "現在の条件では目標に届きません。勤務上限を無理に増やさず、期限や目標金額を見直しましょう。" : neededShifts===0 ? "追加勤務は計算上不要です。" : "設定した勤務上限内での概算です。";
 
   get("workHours").textContent =
     plannedShifts*hours+"時間";
@@ -1772,7 +1775,7 @@ function lineGraph(id,points){
  coords.forEach((p,i)=>{el("circle",{cx:p[0],cy:p[1],r:3,fill:"#23876c"});if(i===0||i===points.length-1|| (points.length<=4&&i>0))el("text",{x:p[0],y:169,"text-anchor":i===0?"start":i===points.length-1?"end":"middle","font-size":9,fill:"#000"},points[i][0].slice(5));});root.append(svg);
  const details=node("details",undefined,root);node("summary","金額の一覧",details);const list=node("div",undefined,details);list.className="graph-values";for(const [date,value] of points)node("p",date+"："+yen(value),list);
 }
-function renderHome(){const b=Number(get("balance").value),g=Number(get("goal").value),valid=get("balance").validity.valid&&get("goal").validity.valid&&g>0;get("homeBalance").textContent=valid?yen(b):"－";get("homeGoal").textContent=valid?"目標 "+yen(g):"目標を設定してください";get("homePercent").textContent=valid?(b/g*100).toFixed(1)+"%":"－";get("homeBar").value=valid?Math.min(100,b/g*100):0;get("homeRemaining").textContent=valid?"目標まであと "+yen(Math.max(0,g-b)):"貯金計画の入力を確認してください。";get("homeForecast").textContent=get("predicted").textContent;get("homeShortage").textContent=get("shortage").textContent;lineGraph("homeGraph",forecastPoints);}
+function renderHome(){const b=Number(get("balance").value),g=Number(get("goal").value),valid=get("balance").validity.valid&&get("goal").validity.valid&&g>0;get("homeBalance").textContent=valid?yen(b):"－";get("homeGoal").textContent=valid?"目標 "+yen(g):"目標を設定してください";get("homePercent").textContent=valid?(b/g*100).toFixed(1)+"%":"－";get("homeBar").value=valid?Math.min(100,b/g*100):0;get("homeRemaining").textContent=valid?"目標まであと "+yen(Math.max(0,g-b)):"貯金計画の入力を確認してください。";get("homeForecast").textContent=get("predicted").textContent;get("homeShortage").textContent=get("shortage").textContent;get("homeRequiredHours").textContent=get("requiredHours").textContent;get("homePlannedHours").textContent=get("workHours").textContent;get("homeWorkNote").textContent=get("workNote").textContent;lineGraph("homeGraph",forecastPoints);}
 get("homeTab").onclick=()=>showPage("home");document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showPage(b.dataset.go));
 function renderAnalysis(){const root=get("monthlyGraph");root.replaceChildren();const months=[];for(let i=5;i>=0;i--)months.push(monthKey(new Date(today.getFullYear(),today.getMonth()-i,1)));const rows=months.map(m=>[m,...["income","expense"].map(t=>records.filter(r=>r.date.startsWith(m)&&r.type===t).reduce((a,r)=>a+r.amount,0))]);const max=Math.max(1,...rows.flatMap(r=>r.slice(1)));for(const [m,a,b] of rows){node("strong",m,root);for(const [label,v,color] of [["収入",a,"#23876c"],["支出",b,"#bd6252"]]){node("div",label+" "+yen(v),root);const bar=node("div",undefined,root);bar.className="chart-bar";const fill=node("div",undefined,bar);fill.style.cssText=`height:100%;width:${v/max*100}%;background:${color}`;}}const pie=get("pieGraph");pie.replaceChildren();const sums=new Map();for(const r of records.filter(r=>r.type==="expense"&&r.date.startsWith(get("analysisMonth").value)))sums.set(r.category,(sums.get(r.category)||0)+r.amount);const total=[...sums.values()].reduce((a,b)=>a+b,0);if(!total)pie.textContent="支出記録がありません。";else{const colors=["#23876c","#a5d6c5","#d9a65b","#bd6252","#6685ad","#8673a5","#a2a8a5"];let pos=0;const stops=[];let i=0;for(const [k,v] of sums){const c=colors[i++%colors.length],end=pos+v/total*100;stops.push(`${c} ${pos}% ${end}%`);const e=node("p",k+"："+yen(v)+"（"+(v/total*100).toFixed(1)+"%）",pie);e.style.borderLeft="8px solid "+c;e.style.paddingLeft="8px";pos=end;}const circle=node("div");circle.style.cssText="width:160px;height:160px;border-radius:50%;margin:16px auto;background:conic-gradient("+stops.join(",")+")";pie.prepend(circle);}lineGraph("balanceGraph",Object.entries(balanceHistory).sort());lineGraph("forecastGraph",forecastPoints);}
 get("analysisMonth").value=currentMonth;get("analysisMonth").onchange=renderAnalysis;get("analysisTab").onclick=()=>showPage("analysis");
