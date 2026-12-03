@@ -263,6 +263,7 @@ input[type="time"] {
 #shiftCalendar button[aria-pressed=true]{background:#23876c;color:white;outline:2px solid #176b50;outline-offset:-2px}
  .ledger-month-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin-bottom:10px}.ledger-month-nav button{margin:0;padding:0;font-size:24px}.ledger-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#edf7f2;border-radius:12px;padding:12px 8px;text-align:center;font-size:12px}.ledger-summary strong{display:block;font-size:clamp(12px,3.5vw,20px);margin-top:6px;overflow-wrap:anywhere}#ledgerEntry{scroll-margin-top:85px}#ledgerDayDetails .actions{margin-bottom:8px}#ledgerDayDetails .actions button{margin-top:0;min-height:44px}#ledgerCalendar button{min-width:0}#ledgerAdd{margin-top:12px}
  .homeQuick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}.homeQuick button{margin:0}.homeMonthly{margin-top:12px}.homeNext strong{display:block;font-size:20px;margin:8px 0;overflow-wrap:anywhere}.homeNext .stat{min-width:0}.homeNext p{margin:4px 0}.homeNext{margin-bottom:16px}#homeDays{font-weight:600}
+.forecast-heading p{margin:5px 0;overflow-wrap:anywhere}.forecast-heading strong{font-size:clamp(22px,6vw,32px);color:#176b50;overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -271,9 +272,9 @@ input[type="time"] {
 
 <h1>Money Shift</h1>
 <p>未来のお金を計画しよう。</p>
-<p class="sub">Version 0.9.5</p>
+<p class="sub">Version 0.9.6.1</p>
 
-<nav aria-label="メインメニュー"><button type="button" id="homeTab">ホーム</button>
+<p id="storageAlert" class="warning" role="alert" hidden></p><nav aria-label="メインメニュー"><button type="button" id="homeTab">ホーム</button>
   <button type="button" id="planTab" class="secondary">
     貯金計画
   </button>
@@ -605,7 +606,7 @@ input[type="time"] {
 <div class="card"><h2>支出の内訳</h2><input type="month" id="analysisMonth"><div id="pieGraph"></div></div>
 <div class="card"><h2>貯金残高の記録</h2><p class="sub">このバージョンから記録した日ごとの残高です。</p><div id="balanceGraph"></div></div>
 <div class="card"><h2>目標までの残高予測</h2><p class="sub">実績ではなく、貯金計画に基づく概算です。</p><div id="forecastGraph"></div></div>
-<div class="card"><h2>データのバックアップ・復元</h2><p class="sub">個人の収支情報を含みます。学校の共有フォルダなどに保存しないでください。復元は現在のデータを置き換えます。</p><button id="exportData">データを保存（JSON）</button><label>復元するファイル</label><input type="file" id="importFile" accept=".json,application/json"><button id="importData" class="secondary">データを復元</button><p id="backupStatus" class="sub"></p></div>
+<div class="card"><h2>データのバックアップ・復元</h2><p class="sub">個人の収支情報を含みます。学校の共有フォルダなどに保存しないでください。復元は現在のデータを置き換えます。</p><button id="exportData">データを保存（JSON）</button><label>復元するファイル</label><input type="file" id="importFile" accept=".json,application/json"><button id="importData" class="secondary">データを復元</button><p id="backupStatus" class="sub" role="status"></p><button id="recoverData" class="secondary" type="button">直前の保存データに戻す</button><p class="sub">直前の保存内容を端末内に1件保持します。端末のデータ削除には対応できないため、JSONも別途保存してください。JSONは公開サイトやGitHubにアップロードしないでください。</p></div>
 </section></main>
 
 <script>
@@ -678,89 +679,34 @@ for(let i=1;i<=31;i++){
 
 get("payDay").value = "15";
 
+const STORAGE="moneyShiftV4", PREVIOUS="moneyShiftPrevious";
+let storageBlocked=false, expectedRaw=null;
+function storageNotice(message){get("storageAlert").hidden=!message;get("storageAlert").textContent=message;}
+function snapshot(){return {settings:Object.fromEntries(fields.map(k=>[k,get(k).value])),records,balanceRevision,salaryRevision,shiftRecords,balanceHistory};}
+function validateData(d){
+const dateOK=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(parseDate(v).getTime())&&dateText(parseDate(v))===v;const int=v=>Number.isSafeInteger(v)&&v>=0;const rev=v=>v===undefined||int(v);if(!d.settings||!fields.every(k=>typeof d.settings[k]==="string")||!Array.isArray(d.records)||!Array.isArray(d.shiftRecords)||!rev(d.balanceRevision)||!rev(d.salaryRevision))throw Error();for(const k of fields){const el=get(k).cloneNode(true);el.value=d.settings[k];if(el.value!==d.settings[k]||(!el.checkValidity()&&k!=="deadline"))throw Error();}if(!d.records.every(r=>typeof r.id==="string"&&dateOK(r.date)&&int(r.amount)&&r.amount>0&&["income","expense"].includes(r.type)&&["extra","budget","salary","record"].includes(r.mode)&&typeof r.category==="string"&&typeof r.memo==="string"&&rev(r.balanceRevision)&&rev(r.salaryRevision)))throw Error();if(!d.shiftRecords.every(x=>typeof x.id==="string"&&dateOK(x.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.start)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.end)&&int(x.rest)&&int(x.wage)&&x.wage>0&&shiftMinutes(x)>0&&shiftMinutes(x)<=480&&["planned","done","included","paid"].includes(x.state)))throw Error();if(d.balanceHistory&&(!Object.entries(d.balanceHistory).every(([k,v])=>dateOK(k)&&int(v))))throw Error();
+if(!dateOK(d.settings.deadline))throw Error();
+if(new Set(d.records.map(r=>r.id)).size!==d.records.length||new Set(d.shiftRecords.map(r=>r.id)).size!==d.shiftRecords.length)throw Error();
+if(!d.records.every(r=>r.date<=todayText&& (r.mode!=="salary"||r.type==="income")&&(r.mode!=="budget"||r.type==="expense")))throw Error();
+if(d.balanceHistory!=null&&(typeof d.balanceHistory!=="object"||Array.isArray(d.balanceHistory)))throw Error();
+return d;
+}
 function saveData(){
-
-  try {
-
-    const data = {};
-
-    fields.forEach(id=>{
-      data[id] = get(id).value;
-    });
-
-    localStorage.setItem(
-      "moneyShiftV4",
-      JSON.stringify({
-        settings:data,
-        records:records, balanceRevision, salaryRevision, shiftRecords, balanceHistory
-      })
-    );
-
-    get("saveStatus").textContent =
-      "入力内容を保存しました";
-
-    get("ledgerStatus").textContent =
-      "家計簿を保存しました";
-
-  } catch(e){
-
-    get("saveStatus").textContent =
-      "保存できませんでした";
-
-    get("ledgerStatus").textContent =
-      "保存できませんでした";
-  }
+ if(storageBlocked)return false;
+ try{
+ const data=snapshot();validateData(data);const raw=JSON.stringify(data), old=localStorage.getItem(STORAGE);
+ if(old!==expectedRaw){storageBlocked=true;storageNotice("別の画面で保存内容が変更されました。上書きを停止しました。必要ならJSONを書き出し、画面を開き直してください。");return false;}
+ if(old!==raw){if(old!==null)localStorage.setItem(PREVIOUS,old);localStorage.setItem(STORAGE,raw);expectedRaw=raw;}
+ storageNotice("");get("saveStatus").textContent="入力内容を保存しました";get("ledgerStatus").textContent="家計簿を保存しました";return true;
+ }catch(e){storageNotice("保存できませんでした。入力条件・端末の空き容量を確認してください。画面を閉じる前にJSONを保存してください。");get("saveStatus").textContent=get("ledgerStatus").textContent="保存できませんでした";return false;}
 }
-
 function loadData(){
-
-  try {
-
-    const v4 = localStorage.getItem(
-      "moneyShiftV4"
-    );
-
-    const v3 = localStorage.getItem(
-      "moneyShiftV3"
-    );
-
-    let data = {};
-
-    if(v4){
-
-      const saved = JSON.parse(v4);
-
-      data = saved.settings || {};
-      balanceHistory = saved.balanceHistory || {};
-      shiftRecords = Array.isArray(saved.shiftRecords) ? saved.shiftRecords : [];
-
-      balanceRevision = saved.balanceRevision || 0;
-      salaryRevision = saved.salaryRevision || 0;
-      records = Array.isArray(saved.records)
-        ? saved.records : [];
-
-    } else if(v3){
-
-      data = JSON.parse(v3);
-
-    }
-
-    fields.forEach(id=>{
-
-      if(data[id] !== undefined){
-        get(id).value = data[id];
-      }
-
-    });
-
-  } catch(e){
-
-    get("saveStatus").textContent =
-      "保存データを読み込めませんでした";
-
-  }
+ try{const raw=localStorage.getItem(STORAGE);expectedRaw=raw;const v3=localStorage.getItem("moneyShiftV3");let data={};
+ if(raw!==null){const d=validateData(JSON.parse(raw));data=d.settings;records=d.records;shiftRecords=d.shiftRecords;balanceHistory=d.balanceHistory||{};balanceRevision=d.balanceRevision||0;salaryRevision=d.salaryRevision||0;}
+ else if(v3){data=JSON.parse(v3);if(!data||typeof data!=="object"||Array.isArray(data))throw Error();}
+ fields.forEach(k=>{if(data[k]!==undefined)get(k).value=data[k];});
+ }catch(e){storageBlocked=true;storageNotice("保存データを読み込めませんでした。元のデータへの上書きを停止しています。分析画面から直前のデータまたはJSONを復元してください。");}
 }
-
 function monthDate(year,month,day){
 
   const last = new Date(
@@ -1757,15 +1703,16 @@ get("batchToggle").onclick=()=>setBatch(!batchMode);get("shiftCancel").onclick=(
 function node(tag,text,parent){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e;}
 function lineGraph(id,points,target=null){
  const root=get(id);root.replaceChildren();if(!points.length){root.textContent="データがありません。";return;}
+ if(Number.isFinite(target)){const head=node("div",undefined,root);head.className="forecast-heading";node("p","期限時点の予想残高",head).className="sub";node("strong",yen(points.at(-1)[1]),head);node("p","目標："+yen(target)+(target>0?" ／ 達成率 "+(points.at(-1)[1]/target*100).toFixed(1)+"%":""),head);}
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 360 220");svg.style.width="100%";svg.setAttribute("role","img");svg.setAttribute("aria-label","残高の推移。詳細は下の金額一覧を参照。");
  const el=(tag,attrs,text)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;svg.append(e);return e;};
- const values=points.map(p=>p[1]);if(Number.isFinite(target))values.push(target);const min=Math.min(0,...values),max=Math.max(1,...values),raw=(max-min)/4,base=10**Math.floor(Math.log10(raw)),step=([1,2,5,10].find(n=>n*base>=raw)||10)*base,lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;const times=points.map(p=>Date.parse(p[0]+"T00:00:00Z")),span=times.at(-1)-times[0];const x=i=>65+(span>0?(times[i]-times[0])/span:i/Math.max(1,points.length-1))*280,y=v=>170-(v-lo)*130/(hi-lo);
- for(let v=lo;v<=hi+step/100;v+=step){el("line",{x1:65,x2:345,y1:y(v),y2:y(v),stroke:"#e1e9e5"});el("text",{x:60,y:y(v)+4,"text-anchor":"end","font-size":10,fill:"#000"},Math.round(v).toLocaleString("ja-JP"));}
- if(Number.isFinite(target)){el("line",{x1:65,x2:345,y1:y(target),y2:y(target),stroke:"#176b50","stroke-dasharray":"5 4"});el("text",{x:340,y:y(target)-5,"text-anchor":"end","font-size":10,fill:"#176b50"},"目標 "+yen(target));}
+ const values=points.map(p=>p[1]);if(Number.isFinite(target))values.push(target);const min=Math.min(0,...values),max=Math.max(1,...values),raw=(max-min)/4,base=10**Math.floor(Math.log10(raw)),step=([1,2,5,10].find(n=>n*base>=raw)||10)*base,lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;const times=points.map(p=>Date.parse(p[0]+"T00:00:00Z")),span=times.at(-1)-times[0];const left=Math.max(65,Math.min(160,Math.max(String(Math.round(lo).toLocaleString("ja-JP")).length,String(Math.round(hi).toLocaleString("ja-JP")).length)*6+12));const x=i=>left+(span>0?(times[i]-times[0])/span:i/Math.max(1,points.length-1))*(345-left),y=v=>170-(v-lo)*130/(hi-lo);
+ for(let v=lo;v<=hi+step/100;v+=step){el("line",{x1:left,x2:345,y1:y(v),y2:y(v),stroke:"#e1e9e5"});el("text",{x:left-5,y:y(v)+4,"text-anchor":"end","font-size":10,fill:"#000"},Math.round(v).toLocaleString("ja-JP"));}
+ if(Number.isFinite(target)){el("line",{x1:left,x2:345,y1:y(target),y2:y(target),stroke:"#176b50","stroke-dasharray":"5 4"});}
  const coords=points.map((p,i)=>[x(i),y(p[1])]);el("polyline",{points:coords.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#23876c","stroke-width":3});
  const selected=node("p","点をタップすると日付と金額を確認できます。",root);selected.setAttribute("aria-live","polite");selected.className="sub";
- const boxes=[];const order=[0,points.length-1,...points.map((_,i)=>i).slice(1,-1)];const shown=new Set();
- for(const i of order){if(shown.has(i))continue;const [px,py]=coords[i];const label=yen(points[i][1]);const w=label.length*6+6;const lx=Math.max(65+w/2,Math.min(350-w/2,px));const ly=py-9;const box=[lx-w/2,ly-11,lx+w/2,ly+3];if(boxes.some(q=>box[0]<q[2]+3&&box[2]>q[0]-3&&box[1]<q[3]+3&&box[3]>q[1]-3))continue;boxes.push(box);shown.add(i);el("text",{x:lx,y:ly,"text-anchor":"middle","font-size":10,"font-weight":600,fill:"#183c35",stroke:"#fff","stroke-width":2,"paint-order":"stroke"},label);}
+ const boxes=[];const order=[0,points.length-1];const shown=new Set();
+ for(const i of order){if(shown.has(i))continue;const [px,py]=coords[i];const label=yen(points[i][1]);const w=label.length*6+6;const lx=Math.max(left+w/2,Math.min(350-w/2,px));const ly=py-9;const box=[lx-w/2,ly-11,lx+w/2,ly+3];if(boxes.some(q=>box[0]<q[2]+3&&box[2]>q[0]-3&&box[1]<q[3]+3&&box[3]>q[1]-3))continue;boxes.push(box);shown.add(i);el("text",{x:lx,y:ly,"text-anchor":"middle","font-size":10,"font-weight":600,fill:"#183c35",stroke:"#fff","stroke-width":2,"paint-order":"stroke"},label);}
  let lastDateX=-Infinity;coords.forEach((p,i)=>{el("circle",{cx:p[0],cy:p[1],r:3.5,fill:"#23876c"});const final=i===points.length-1;if(i===0||final||(p[0]-lastDateX>=42&&coords.at(-1)[0]-p[0]>=42)){el("text",{x:p[0],y:190,"text-anchor":i===0?"start":final?"end":"middle","font-size":10,fill:"#000"},points[i][0].slice(5));lastDateX=p[0];}const hit=el("circle",{cx:p[0],cy:p[1],r:10,fill:"transparent",tabindex:0,role:"button","aria-label":points[i][0]+" "+yen(points[i][1])});const reveal=()=>{selected.textContent=points[i][0]+"："+yen(points[i][1]);};hit.addEventListener("click",reveal);hit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reveal();}});});root.insertBefore(svg,selected);
  const details=node("details",undefined,root);node("summary","金額の一覧",details);const list=node("div",undefined,details);list.className="graph-values";for(const [i,[date,value]] of points.entries())node("p",date+(i===0&&id!=="balanceGraph"?"（現在）":"")+"："+yen(value),list);
 }
@@ -1785,10 +1732,14 @@ function renderHomeDetails(){
  const first=[...pays.entries()].sort((a,b)=>a[0].localeCompare(b[0]))[0];get("homeNextPay").textContent=first?first[0]:"予定なし";get("homePayAmount").textContent=first?yen(first[1])+"（概算）":"";
 }
 get("homeTab").onclick=()=>showPage("home");document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{showPage(b.dataset.go);if(b.dataset.go==="ledger"){get("ledgerMonth").value=currentMonth;selectedLedgerDay=todayText;renderLedger();openLedgerEntry(todayText);}if(b.dataset.quick==="shift"){if(batchMode)setBatch(false);get("shiftMonth").value=currentMonth;resetShift();renderShifts();get("shiftForm").scrollIntoView({behavior:"smooth",block:"start"});}});
-function renderAnalysis(){const root=get("monthlyGraph");root.replaceChildren();const months=[];for(let i=5;i>=0;i--)months.push(monthKey(new Date(today.getFullYear(),today.getMonth()-i,1)));const rows=months.map(m=>[m,...["income","expense"].map(t=>records.filter(r=>r.date.startsWith(m)&&r.type===t).reduce((a,r)=>a+r.amount,0))]);const max=Math.max(1,...rows.flatMap(r=>r.slice(1)));for(const [m,a,b] of rows){node("strong",m,root);for(const [label,v,color] of [["収入",a,"#23876c"],["支出",b,"#bd6252"]]){node("div",label+" "+yen(v),root);const bar=node("div",undefined,root);bar.className="chart-bar";const fill=node("div",undefined,bar);fill.style.cssText=`height:100%;width:${v/max*100}%;background:${color}`;}}const pie=get("pieGraph");pie.replaceChildren();const sums=new Map();for(const r of records.filter(r=>r.type==="expense"&&r.date.startsWith(get("analysisMonth").value)))sums.set(r.category,(sums.get(r.category)||0)+r.amount);const total=[...sums.values()].reduce((a,b)=>a+b,0);if(!total)pie.textContent="支出記録がありません。";else{const colors=["#23876c","#a5d6c5","#d9a65b","#bd6252","#6685ad","#8673a5","#a2a8a5"];let pos=0;const stops=[];let i=0;for(const [k,v] of sums){const c=colors[i++%colors.length],end=pos+v/total*100;stops.push(`${c} ${pos}% ${end}%`);const e=node("p",k+"："+yen(v)+"（"+(v/total*100).toFixed(1)+"%）",pie);e.style.borderLeft="8px solid "+c;e.style.paddingLeft="8px";pos=end;}const circle=node("div");circle.style.cssText="width:160px;height:160px;border-radius:50%;margin:16px auto;background:conic-gradient("+stops.join(",")+")";pie.prepend(circle);}lineGraph("balanceGraph",Object.entries(balanceHistory).sort());lineGraph("forecastGraph",forecastPoints);}
+function renderAnalysis(){const root=get("monthlyGraph");root.replaceChildren();const months=[];for(let i=5;i>=0;i--)months.push(monthKey(new Date(today.getFullYear(),today.getMonth()-i,1)));const rows=months.map(m=>[m,...["income","expense"].map(t=>records.filter(r=>r.date.startsWith(m)&&r.type===t).reduce((a,r)=>a+r.amount,0))]);const max=Math.max(1,...rows.flatMap(r=>r.slice(1)));for(const [m,a,b] of rows){node("strong",m,root);for(const [label,v,color] of [["収入",a,"#23876c"],["支出",b,"#bd6252"]]){node("div",label+" "+yen(v),root);const bar=node("div",undefined,root);bar.className="chart-bar";const fill=node("div",undefined,bar);fill.style.cssText=`height:100%;width:${v/max*100}%;background:${color}`;}}const pie=get("pieGraph");pie.replaceChildren();const sums=new Map();for(const r of records.filter(r=>r.type==="expense"&&r.date.startsWith(get("analysisMonth").value)))sums.set(r.category,(sums.get(r.category)||0)+r.amount);const total=[...sums.values()].reduce((a,b)=>a+b,0);if(!total)pie.textContent="支出記録がありません。";else{const colors=["#23876c","#a5d6c5","#d9a65b","#bd6252","#6685ad","#8673a5","#a2a8a5"];let pos=0;const stops=[];let i=0;for(const [k,v] of sums){const c=colors[i++%colors.length],end=pos+v/total*100;stops.push(`${c} ${pos}% ${end}%`);const e=node("p",k+"："+yen(v)+"（"+(v/total*100).toFixed(1)+"%）",pie);e.style.borderLeft="8px solid "+c;e.style.paddingLeft="8px";pos=end;}const circle=node("div");circle.style.cssText="width:160px;height:160px;border-radius:50%;margin:16px auto;background:conic-gradient("+stops.join(",")+")";pie.prepend(circle);}lineGraph("balanceGraph",Object.entries(balanceHistory).sort());lineGraph("forecastGraph",forecastPoints,Number(get("goal").value));}
 get("analysisMonth").value=currentMonth;get("analysisMonth").onchange=renderAnalysis;get("analysisTab").onclick=()=>showPage("analysis");
-get("exportData").onclick=()=>{saveData();try{const raw=localStorage.getItem("moneyShiftV4");if(!raw)throw Error();const url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));const a=node("a");a.href=url;a.download="MoneyShift-data-"+todayText+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);get("backupStatus").textContent="保存ファイルを確認してください。";}catch(e){get("backupStatus").textContent="書き出しできませんでした。";}};
-get("importData").onclick=async()=>{try{const f=get("importFile").files[0];if(!f||f.size>5000000)throw Error();const d=JSON.parse(await f.text());const dateOK=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(parseDate(v).getTime())&&dateText(parseDate(v))===v;const int=v=>Number.isSafeInteger(v)&&v>=0;const rev=v=>v===undefined||int(v);if(!d.settings||!fields.every(k=>typeof d.settings[k]==="string")||!Array.isArray(d.records)||!Array.isArray(d.shiftRecords)||!rev(d.balanceRevision)||!rev(d.salaryRevision))throw Error();for(const k of fields){const el=get(k).cloneNode(true);el.value=d.settings[k];if(el.value!==d.settings[k]||!el.checkValidity())throw Error();}if(!d.records.every(r=>typeof r.id==="string"&&dateOK(r.date)&&int(r.amount)&&r.amount>0&&["income","expense"].includes(r.type)&&["extra","budget","salary","record"].includes(r.mode)&&typeof r.category==="string"&&typeof r.memo==="string"&&rev(r.balanceRevision)&&rev(r.salaryRevision)))throw Error();if(!d.shiftRecords.every(x=>typeof x.id==="string"&&dateOK(x.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.start)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.end)&&int(x.rest)&&int(x.wage)&&x.wage>0&&shiftMinutes(x)>0&&shiftMinutes(x)<=480&&["planned","done","included","paid"].includes(x.state)))throw Error();if(d.balanceHistory&&(!Object.entries(d.balanceHistory).every(([k,v])=>dateOK(k)&&int(v))))throw Error();if(!confirm("現在のデータを置き換えます。先にバックアップを保存しましたか？"))return;localStorage.setItem("moneyShiftV4",JSON.stringify(d));location.reload();}catch(e){get("backupStatus").textContent="復元できませんでした。ファイル形式・入力条件を確認してください。";}};
+function downloadBackup(raw,name){const url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));const a=node("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+get("exportData").onclick=()=>{try{const raw=storageBlocked?localStorage.getItem(STORAGE):JSON.stringify(snapshot());if(!raw)throw Error();downloadBackup(raw,"MoneyShift-data-"+todayText+".json");get("backupStatus").textContent="保存ファイルを確認してください。";}catch(e){get("backupStatus").textContent="書き出しできませんでした。";}};
+function restoreRaw(raw){validateData(JSON.parse(raw));const old=localStorage.getItem(STORAGE);if(old!==null&&old!==raw){localStorage.setItem(PREVIOUS,old);}localStorage.setItem(STORAGE,raw);location.reload();}
+get("importData").onclick=async()=>{try{const f=get("importFile").files[0];if(!f||f.size>5000000)throw Error();const raw=await f.text();const d=validateData(JSON.parse(raw));if(!confirm("収支 "+d.records.length+"件、シフト "+d.shiftRecords.length+"件のデータに置き換えます。よろしいですか？"))return;restoreRaw(raw);}catch(e){get("backupStatus").textContent="復元できませんでした。ファイル形式・入力条件・保存容量を確認してください。";}};
+get("recoverData").onclick=()=>{try{const raw=localStorage.getItem(PREVIOUS);if(!raw){get("backupStatus").textContent="直前の保存データがありません。";return;}validateData(JSON.parse(raw));if(confirm("直前の保存データに戻しますか？"))restoreRaw(raw);}catch(e){get("backupStatus").textContent="直前のデータを復元できませんでした。";}};
+window.addEventListener("storage",e=>{if(e.key===STORAGE||e.key===null){storageBlocked=true;storageNotice("別の画面で保存内容が変更されました。上書きを停止しました。画面を開き直してください。");}});
 
 loadData();
 get("shiftMonth").value=currentMonth;resetShift();
