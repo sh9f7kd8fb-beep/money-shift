@@ -292,7 +292,7 @@ input[type="time"] {
 
 <div class="app-heading"><h1>Money Shift</h1><button id="settingsOpen" type="button" class="secondary" aria-label="設定"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.09a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.73v.5a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.09a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.09a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.73l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.09a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 <p>貯金を、もっと計画的に。</p>
-<p class="sub">Version 1.0 RC5.3.1</p>
+<p class="sub">Version 1.0 RC5.4</p>
 
 <dialog id="guideDialog" aria-labelledby="guideTitle"><div class="guide-banner">Money Shift</div><p id="guideCount" class="sub"></p><progress id="guideProgress" max="5" value="1"></progress><h2 id="guideTitle"></h2><div id="guideVisual" aria-label="操作画面の見本"></div><div id="guideText"></div><div class="guide-nav"><button type="button" id="guideBack" class="secondary">戻る</button><button type="button" id="guideNext">次へ</button></div><button type="button" id="guideSetup" hidden>貯金計画を設定する</button><button type="button" id="guideSkip" class="secondary">閉じる・スキップ</button></dialog>
 
@@ -621,7 +621,7 @@ input[type="time"] {
 <label>休憩（分）</label><input type="number" id="shiftRest" min="0" step="1" value="0" required>
 <label>深夜時間帯の休憩（分・勤務実績のみ）</label><input type="number" id="shiftNightRest" min="0" step="1" value="0" required><p class="sub">22時〜翌5時の休憩を、上の休憩合計の内数として入力してください。深夜勤務実績の給与確認用です。18歳未満の深夜勤務は原則禁止です。</p><label>時給（円）</label><input type="number" id="shiftWage" min="1" step="1" required>
 <label>勤務状況</label><select id="shiftState"><option value="planned">勤務予定</option><option value="done">勤務済み（未振込給料に未登録）</option><option value="included">勤務済み（手入力の未振込給料に含む）</option><option value="paid">入金済み（残高に反映済み）</option></select>
-<p class="sub">入金済みへの変更は残高を自動変更しません。実際の入金を家計簿で記録してから変更してください。給料日は勤務先別の設定を使用します。手入力の未振込給料は従来通り共通の1件です。勤務済みの実績は週の上限を超えても記録できます。勤務予定と追加勤務の試算には上限を適用します。</p><p id="shiftPreview"></p><button>保存する</button><button type="button" class="secondary" id="shiftCancel">入力をリセット</button></form><p id="shiftSave" class="sub"></p></div>
+<p class="sub">入金済みへの変更は残高を自動変更しません。実際の入金を家計簿で記録してから変更してください。給料日は勤務先別の設定を使用します。手入力の未振込給料は従来通り共通の1件です。勤務済みの実績は週の上限を超えても記録できます。勤務予定と追加勤務の試算には上限を適用します。</p><p id="shiftPreview"></p><button>保存する</button><button type="button" class="secondary" id="shiftCancel">入力をリセット</button></form><p id="shiftSave" class="sub" role="status"></p><div id="shiftErrors" class="warning" role="alert" hidden></div></div>
 <div class="card"><h2>登録済みシフト</h2><div id="shiftList"></div></div></section>
 <section id="analysisPage" hidden>
 <div class="card"><h2>月別収支（直近6か月）</h2><p class="sub">家計簿の記録のみ集計。未入金のシフトは含みません。</p><div id="monthlyGraph"></div></div>
@@ -629,7 +629,7 @@ input[type="time"] {
 <div class="card"><h2>貯金残高の記録</h2><p class="sub">このバージョンから記録した日ごとの残高です。</p><div id="balanceGraph"></div></div>
 <div class="card"><h2>目標までの残高予測</h2><p class="sub">実績ではなく、貯金計画に基づく概算です。</p><div id="forecastGraph"></div></div>
 <div class="card" id="backupCard"><h2>データのバックアップ・復元</h2><p class="sub">個人の収支情報を含みます。学校の共有フォルダなどに保存しないでください。復元は現在のデータを置き換えます。</p><button id="exportData">データを保存（JSON）</button><label>復元するファイル</label><input type="file" id="importFile" accept=".json,application/json"><button id="importData" class="secondary">データを復元</button><p id="backupStatus" class="sub" role="status"></p><button id="recoverData" class="secondary" type="button">直前の保存データに戻す</button><p class="sub">直前の保存内容を端末内に1件保持します。端末のデータ削除には対応できないため、JSONも別途保存してください。JSONは公開サイトやGitHubにアップロードしないでください。</p></div>
-</section><section id="settingsPage" hidden><div class="card"><h2>設定</h2><div class="settings-group"><h3>使い方</h3><button type="button" id="guideOpen">操作ガイド</button></div><div class="settings-group"><h3>データ管理</h3><button type="button" id="settingsBackup">バックアップ・復元</button></div><div class="settings-group"><h3>サポート</h3><button type="button" data-policy="privacy">プライバシーポリシー</button><button type="button" data-policy="terms">利用規約・免責事項</button><button type="button" data-policy="support">お問い合わせ・不具合報告</button></div><p class="sub">Version 1.0 RC5.3.1（テスト版）</p><button type="button" id="settingsBack">ホームに戻る</button></div></section><dialog id="policyDialog" aria-labelledby="policyTitle"><h2 id="policyTitle"></h2><div id="policyBody"></div><button type="button" id="policyClose">閉じる</button></dialog></main>
+</section><section id="settingsPage" hidden><div class="card"><h2>設定</h2><div class="settings-group"><h3>使い方</h3><button type="button" id="guideOpen">操作ガイド</button></div><div class="settings-group"><h3>データ管理</h3><button type="button" id="settingsBackup">バックアップ・復元</button></div><div class="settings-group"><h3>サポート</h3><button type="button" data-policy="privacy">プライバシーポリシー</button><button type="button" data-policy="terms">利用規約・免責事項</button><button type="button" data-policy="support">お問い合わせ・不具合報告</button></div><p class="sub">Version 1.0 RC5.4（テスト版）</p><button type="button" id="settingsBack">ホームに戻る</button></div></section><dialog id="policyDialog" aria-labelledby="policyTitle"><h2 id="policyTitle"></h2><div id="policyBody"></div><button type="button" id="policyClose">閉じる</button></dialog></main>
 
 <script>
 "use strict";
@@ -1727,7 +1727,7 @@ get("jobCancel").onclick=resetJob;
 get("jobForm").onsubmit=e=>{e.preventDefault();const j={id:jobEdit||Date.now()+"-"+Math.random(),name:get("jobName").value.trim(),wage:Number(get("jobWage").value),closing:Number(get("jobClosing").value),payMonth:Number(get("jobMonth").value),payDay:Number(get("jobDay").value),color:get("jobColor").value};const start=get("jobStart").value,end=get("jobEnd").value,rest=Number(get("jobRest").value);j.defaults=start||end||rest?{start,end,rest}:null;if(!validDefaults(j.defaults)){alert("基本の勤務時間と休憩を確認してください。設定しない場合は出勤・退勤を空欄、休憩を0にしてください。");return;}if(!j.name||!Number.isSafeInteger(j.wage)||j.wage<1||!paydayFor(new Date(2026,0,1),j.closing,j.payMonth,j.payDay)){alert("勤務先の設定を確認してください。");return;}if(jobEdit&&shiftRecords.some(x=>(x.jobId||"main")===jobEdit)&&!confirm("給料日の変更は登録済みシフトの入金予測にも反映されます。変更しますか？"))return;if(j.id==="main"){mainJobName=j.name;mainJobColor=j.color;mainJobDefaults=j.defaults;for(const [k,v] of Object.entries({wage:j.wage,closing:j.closing,payMonth:j.payMonth,payDay:j.payDay}))get(k).value=v;}else jobs=[...jobs.filter(x=>x.id!==j.id),j];resetJob();refresh();if(!shiftEdit)applyJobDefaults();};
 function applyJobDefaults(){const j=jobFor(get("shiftJob").value), d=j.defaults||((lastShift?.jobId||"main")===j.id?lastShift:null)||{start:"17:00",end:"21:00",rest:0};for(const [k,v] of Object.entries({Start:d.start,End:d.end,Rest:d.rest,Wage:j.wage}))get("shift"+k).value=v;previewShift();}
 get("shiftJob").onchange=applyJobDefaults;
-function resetShift(date=todayText){shiftEdit=null;get("shiftForm").reset();get("shiftDate").value=date;renderJobs();get("shiftJob").value=jobFor(lastShift?.jobId).id;applyJobDefaults();}
+function resetShift(date=todayText){get("shiftErrors").hidden=true;get("shiftSave").textContent="";shiftEdit=null;get("shiftForm").reset();get("shiftDate").value=date;renderJobs();get("shiftJob").value=jobFor(lastShift?.jobId).id;applyJobDefaults();}
 function setBatch(on){batchMode=on;batchDates.clear();get("batchToggle").setAttribute("aria-pressed",String(on));get("batchToggle").textContent=on?"複数選択を終了":"複数の日付を選択";get("singleShiftDate").hidden=on;get("shiftDate").disabled=on;resetShift();renderShifts();}
 function renderShifts(){
  renderJobs();
@@ -1759,15 +1759,26 @@ function renderShifts(){
 get("shiftForm").addEventListener("input",previewShift);
 get("shiftForm").addEventListener("submit",e=>{
  e.preventDefault();const x=shiftInput(),m=shiftMinutes(x),dates=batchMode?[...batchDates].sort():[x.date];
- if(x.state!=="planned"&&dates.some(d=>shiftBounds({...x,date:d})[1]>Date.now()/60000+(-new Date().getTimezoneOffset()))){alert("終了済みの勤務実績を入力してください。");return;}
- if(!dates.length){alert("勤務日を選択してください。");return;}
- if(!Number.isFinite(m)||m<=0||m>480||!Number.isSafeInteger(x.rest)||x.rest<0||!Number.isSafeInteger(x.wage)||x.wage<=0||!validNightRest(x)||(x.state==="planned"&&(nightMinutes(x)>0||shiftEndMinute(x)>1440))||dates.some(d=>!d||(x.state==="planned"?d<todayText:d>todayText))){alert("日付・勤務時間・時給・休憩の内訳を確認してください。深夜・日またぎは勤務実績のみ記録できます。");return;}
+ const errors=[];
+ const fail=messages=>{const root=get("shiftErrors");root.replaceChildren();root.hidden=false;node("strong","登録できませんでした（未保存）",root);for(const message of messages)node("p",message,root);get("shiftSave").textContent="";root.scrollIntoView({block:"nearest"});};
+ get("shiftErrors").hidden=true;
+ if(!dates.length)errors.push("カレンダーから勤務日を選択してください。");
+ if(!Number.isFinite(m)||m<=0||m>480)errors.push("出退勤時刻と実働時間を確認してください（実働8時間以内）。");
+ if(!Number.isSafeInteger(x.rest)||x.rest<0||!validNightRest(x))errors.push("休憩時間と休憩の内訳を確認してください。");
+ if(!Number.isSafeInteger(x.wage)||x.wage<=0)errors.push("時給は正の整数で入力してください。");
+ if(x.state==="planned"&&(nightMinutes(x)>0||shiftEndMinute(x)>1440))errors.push("深夜・日またぎは終了済みの勤務実績のみ記録できます。");
  const existing=shiftRecords.filter(y=>y.id!==shiftEdit);
- if(dates.some(d=>existing.some(y=>overlaps({...x,date:d},y)))){alert("勤務時間が重複しています。登録は行われていません。");return;}
+ for(const d of dates){
+ if(!d){errors.push("勤務日を入力してください。");continue;}
+ if(x.state==="planned"&&d<todayText)errors.push(d+"：過去の日付です。勤務状況を確認してください。");
+ if(x.state!=="planned"&&(d>todayText||shiftBounds({...x,date:d})[1]>Date.now()/60000-new Date().getTimezoneOffset()))errors.push(d+"：終了済みの勤務実績ではありません。");
+ if(existing.some(y=>overlaps({...x,date:d},y)))errors.push(d+"：登録済みの勤務時間と重複しています。");
+ }
+ if(errors.length){fail(errors);return;}
  const additions=dates.map(date=>({...x,date,id:shiftEdit||Date.now()+"-"+Math.random()}));
- if(additions.some((a,i)=>additions.slice(i+1).some(b=>overlaps(a,b)))){alert("勤務時間が重複しています。");return;}
+ if(additions.some((a,i)=>additions.slice(i+1).some(b=>overlaps(a,b)))){fail(["選択した勤務時間が互いに重複しています。"]);return;}
  const all=[...existing,...additions];
- if(x.state==="planned"){const affected=new Set(dates.map(d=>weekKey(parseDate(d))));for(const key of affected){const rows=all.filter(y=>weekKey(parseDate(y.date))===key);if(new Set(rows.map(y=>y.date)).size>Number(get("maxDays").value)||rows.reduce((n,y)=>n+shiftMinutes(y),0)>Number(get("weeklyHours").value)*60){alert("勤務予定が設定した週の勤務上限を超えています。学業・休息を優先し、予定を見直してください。勤務済みの実績は記録できます。");return;}}}
+ if(x.state==="planned"){const affected=new Set(dates.map(d=>weekKey(parseDate(d))));for(const key of affected){const rows=all.filter(y=>weekKey(parseDate(y.date))===key);if(new Set(rows.map(y=>y.date)).size>Number(get("maxDays").value)||rows.reduce((n,y)=>n+shiftMinutes(y),0)>Number(get("weeklyHours").value)*60){fail([key+"からの週：設定した勤務上限を超えています。学業・休息を優先し、予定を見直してください。"]);return;}}}
  if(batchMode&&!confirm(`${dates.length}回、実働合計 ${m*dates.length}分、給料見込み ${yen(shiftAmount(x)*dates.length)} を登録しますか？`))return;
  shiftRecords=all;lastShift={jobId:x.jobId,start:x.state==="planned"?x.start:"17:00",end:x.state==="planned"?x.end:"21:00",rest:x.state==="planned"?x.rest:0,wage:x.wage};try{localStorage.setItem("moneyShiftLastShift",JSON.stringify(lastShift));}catch(e){}
  get("shiftMonth").value=dates[0].slice(0,7);if(batchMode)setBatch(false);else resetShift();refresh();get("shiftSave").textContent=`${dates.length}件のシフトを保存しました。`;
@@ -1809,9 +1820,9 @@ get("homeTab").onclick=()=>showPage("home");document.querySelectorAll("[data-go]
 function renderAnalysis(){const root=get("monthlyGraph");root.replaceChildren();const months=[];for(let i=5;i>=0;i--)months.push(monthKey(new Date(today.getFullYear(),today.getMonth()-i,1)));const rows=months.map(m=>[m,...["income","expense"].map(t=>records.filter(r=>r.date.startsWith(m)&&r.type===t).reduce((a,r)=>a+r.amount,0))]);const max=Math.max(1,...rows.flatMap(r=>r.slice(1)));for(const [m,a,b] of rows){node("strong",m,root);for(const [label,v,color] of [["収入",a,"#23876c"],["支出",b,"#bd6252"]]){node("div",label+" "+yen(v),root);const bar=node("div",undefined,root);bar.className="chart-bar";const fill=node("div",undefined,bar);fill.style.cssText=`height:100%;width:${v/max*100}%;background:${color}`;}}const pie=get("pieGraph");pie.replaceChildren();const sums=new Map();for(const r of records.filter(r=>r.type==="expense"&&r.date.startsWith(get("analysisMonth").value)))sums.set(r.category,(sums.get(r.category)||0)+r.amount);const total=[...sums.values()].reduce((a,b)=>a+b,0);if(!total)pie.textContent="支出記録がありません。";else{const colors=["#23876c","#a5d6c5","#d9a65b","#bd6252","#6685ad","#8673a5","#a2a8a5"];let pos=0;const stops=[];let i=0;for(const [k,v] of sums){const c=colors[i++%colors.length],end=pos+v/total*100;stops.push(`${c} ${pos}% ${end}%`);const e=node("p",k+"："+yen(v)+"（"+(v/total*100).toFixed(1)+"%）",pie);e.style.borderLeft="8px solid "+c;e.style.paddingLeft="8px";pos=end;}const circle=node("div");circle.style.cssText="width:160px;height:160px;border-radius:50%;margin:16px auto;background:conic-gradient("+stops.join(",")+")";pie.prepend(circle);}lineGraph("balanceGraph",Object.entries(balanceHistory).sort());lineGraph("forecastGraph",forecastPoints,Number(get("goal").value));}
 get("analysisMonth").value=currentMonth;get("analysisMonth").onchange=renderAnalysis;get("analysisTab").onclick=()=>showPage("analysis");
 function downloadBackup(raw,name){const url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));const a=node("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-get("exportData").onclick=()=>{try{const raw=storageBlocked?localStorage.getItem(STORAGE):JSON.stringify(snapshot());if(!raw)throw Error();downloadBackup(raw,"MoneyShift-data-"+todayText+".json");get("backupStatus").textContent="保存ファイルを確認してください。";}catch(e){get("backupStatus").textContent="書き出しできませんでした。";}};
+get("exportData").onclick=()=>{try{const raw=storageBlocked?localStorage.getItem(STORAGE):JSON.stringify(validateData(snapshot()));if(!raw)throw Error();downloadBackup(raw,"MoneyShift-data-"+todayText+".json");get("backupStatus").textContent="保存ファイルを確認してください。";}catch(e){get("backupStatus").textContent="書き出しできませんでした。";}};
 function restoreRaw(raw){validateData(JSON.parse(raw));const old=localStorage.getItem(STORAGE);if(old!==null&&old!==raw){localStorage.setItem(PREVIOUS,old);}localStorage.setItem(STORAGE,raw);location.reload();}
-get("importData").onclick=async()=>{try{const f=get("importFile").files[0];if(!f||f.size>5000000)throw Error();const raw=await f.text();const d=validateData(JSON.parse(raw));if(!confirm("収支 "+d.records.length+"件、シフト "+d.shiftRecords.length+"件のデータに置き換えます。よろしいですか？"))return;restoreRaw(raw);}catch(e){get("backupStatus").textContent="復元できませんでした。ファイル形式・入力条件・保存容量を確認してください。";}};
+get("importData").onclick=async()=>{try{const f=get("importFile").files[0];if(!f||f.size>5000000)throw Error();const raw=await f.text();const d=validateData(JSON.parse(raw));if(!confirm("勤務先 "+((d.jobs||[]).length+1)+"件、収支 "+d.records.length+"件、シフト "+d.shiftRecords.length+"件のデータに置き換えます。よろしいですか？"))return;restoreRaw(raw);}catch(e){get("backupStatus").textContent="復元できませんでした。ファイル形式・入力条件・保存容量を確認してください。";}};
 get("recoverData").onclick=()=>{try{const raw=localStorage.getItem(PREVIOUS);if(!raw){get("backupStatus").textContent="直前の保存データがありません。";return;}validateData(JSON.parse(raw));if(confirm("直前の保存データに戻しますか？"))restoreRaw(raw);}catch(e){get("backupStatus").textContent="直前のデータを復元できませんでした。";}};
 window.addEventListener("storage",e=>{if(e.key===STORAGE||e.key===null){storageBlocked=true;storageNotice("別の画面で保存内容が変更されました。上書きを停止しました。画面を開き直してください。");}});
 
